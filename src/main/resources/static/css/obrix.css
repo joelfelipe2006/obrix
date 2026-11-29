@@ -58,7 +58,11 @@
    -------------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* O cabecalho e fixo: sem esta folga, ele cobriria o elemento com foco. */
+  scroll-padding-top: 80px;
+}
 
 body {
   margin: 0;
@@ -151,6 +155,12 @@ img, svg { max-width: 100%; }
 
 /* No celular o cabecalho quebra em duas linhas em vez de empurrar a pagina
    para o lado. Nenhum item some: tudo que existe no desktop continua ali. */
+/* Em tela estreita ou baixa (celular, zoom alto) o cabecalho rola com a pagina:
+   fixo, ele ocuparia boa parte da altura. */
+@media (max-width: 640px), (max-height: 480px) {
+  html { scroll-padding-top: 0; }
+  .topo { position: relative; }
+}
 @media (max-width: 640px) {
   .topo-interno { padding-block: var(--e2); gap: var(--e2); }
   .topo-acoes {
@@ -188,7 +198,10 @@ img, svg { max-width: 100%; }
 .btn-perigo { background: var(--superficie); color: var(--erro); border-color: #f0b4b0; }
 .btn-perigo:hover:not(:disabled) { background: var(--erro-fundo); }
 
-.btn-texto { background: none; color: var(--texto-2); padding: 8px 10px; min-height: 0; }
+.btn-texto {
+  background: none; border: none; color: var(--texto-2); padding: 8px 10px; min-height: 0;
+  font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+}
 .btn-texto:hover { color: var(--verde); }
 
 .btn-bloco { width: 100%; }

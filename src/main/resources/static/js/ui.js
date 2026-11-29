@@ -324,6 +324,7 @@
   UI.montarTopo = function (sessao) {
     var topo = document.querySelector('[data-topo]');
     if (!topo) return;
+    topo.classList.add('topo');
 
     var acoes;
     if (!sessao) {
