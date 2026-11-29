@@ -244,7 +244,7 @@
 
     switch (botao.dataset.acao) {
       case 'aceitar':  aceitar(s); break;
-      case 'iniciar':  executar(s.id, 'iniciar', {}, 'Execução iniciada.'); break;
+      case 'iniciar':  iniciar(s); break;
       case 'recusar':  pedirMotivo(s, 'recusar', 'Recusar solicitação', 'Solicitação recusada.'); break;
       case 'cancelar': pedirMotivo(s, 'cancelar', 'Cancelar solicitação', 'Solicitação cancelada.'); break;
       case 'concluir': abrirConclusao(s); break;
@@ -263,7 +263,27 @@
           'Ao aceitar, telefone e e-mail são liberados para os dois lados, sem nenhum custo. ' +
           'A comissão só existe depois que o cliente confirmar a conclusão.' +
         '</div>',
-      aoConfirmar: function () { executar(s.id, 'aceitar', {}, 'Solicitação aceita. Contatos liberados.'); }
+      aoConfirmar: function () { return Api.acao(s.id, 'aceitar'); },
+      aoConcluir: function () { concluirAcao('Solicitação aceita. Contatos liberados.'); }
+    });
+  }
+
+  /** Iniciar nao tem volta: sem esta pergunta, um toque acidental tiraria o cancelamento dos dois. */
+  function iniciar(s) {
+    UI.abrirModal({
+      titulo: 'Iniciar execução',
+      rotuloConfirmar: 'Iniciar execução',
+      classeConfirmar: 'btn-escuro',
+      corpo:
+        '<h3>' + UI.escapar(s.descricao) + '</h3>' +
+        '<p class="painel-apoio" style="margin-top:6px">' + UI.escapar(s.categoria) +
+          ' &middot; ' + UI.escapar(s.regiao) + '</p>' +
+        '<div class="aviso aviso-alerta">' +
+          '<strong>Depois de iniciar, não é mais possível cancelar</strong>, nem por você nem ' +
+          'pelo cliente. Inicie só quando for começar o serviço.' +
+        '</div>',
+      aoConfirmar: function () { return Api.acao(s.id, 'iniciar'); },
+      aoConcluir: function () { concluirAcao('Execução iniciada.'); }
     });
   }
 
@@ -284,8 +304,9 @@
           UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo.' }]);
           return false;
         }
-        executar(s.id, acao, { motivo: motivo }, mensagem);
-      }
+        return Api.acao(s.id, acao, { motivo: motivo });
+      },
+      aoConcluir: function () { concluirAcao(mensagem); }
     });
   }
 
@@ -318,15 +339,15 @@
           UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero.' }]);
           return false;
         }
-        executar(s.id, 'concluir', { valorFinal: valor },
-                 'Conclusão registrada. Aguardando a confirmação do cliente.');
-      }
+        return Api.acao(s.id, 'concluir', { valorFinal: valor });
+      },
+      aoConcluir: function () { concluirAcao('Conclusão registrada. Aguardando a confirmação do cliente.'); }
     });
   }
 
-  function executar(id, acao, corpo, mensagem) {
-    Api.acao(id, acao, corpo)
-      .then(function () { UI.toast(mensagem, 'ok'); return carregar(); })
-      .catch(UI.erro);
+  /** Depois do sucesso: avisa e traz a lista atualizada. */
+  function concluirAcao(mensagem) {
+    UI.toast(mensagem, 'ok');
+    carregar().catch(UI.erro);
   }
 })();

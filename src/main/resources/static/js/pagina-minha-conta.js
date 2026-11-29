@@ -100,12 +100,11 @@
                'a conta volta a ficar ativa na hora e seu perfil reaparece na busca.</p>',
         aoConfirmar: function () {
           // O servidor encerra a sessao ao desativar: a pessoa sai e volta ao inicio.
-          Api.desativarConta()
-            .then(function () {
-              UI.toast('Conta desativada. Você saiu; para reativar, basta entrar de novo.', 'ok');
-              setTimeout(function () { window.location.href = 'index.html'; }, 1500);
-            })
-            .catch(UI.erro);
+          return Api.desativarConta();
+        },
+        aoConcluir: function () {
+          UI.toast('Conta desativada. Você saiu; para reativar, basta entrar de novo.', 'ok');
+          setTimeout(function () { window.location.href = 'index.html'; }, 1500);
         }
       });
     });
@@ -124,14 +123,11 @@
           '</ul>' +
           '<p style="margin-top:10px;font-size:13.5px;color:var(--texto-3)">' +
             'Apagar de verdade quebraria o histórico da outra parte da transação.</p>',
-        aoConfirmar: function () {
-          Api.excluirConta()
-            .then(function () { return Api.sair(); })
-            .then(function () {
-              UI.toast('Solicitação de exclusão registrada. Você saiu da sua conta.', 'ok');
-              setTimeout(function () { window.location.href = 'index.html'; }, 1200);
-            })
-            .catch(UI.erro);
+        // O servidor tambem encerra a sessao ao registrar a exclusao.
+        aoConfirmar: function () { return Api.excluirConta(); },
+        aoConcluir: function () {
+          UI.toast('Solicitação de exclusão registrada. Você saiu da sua conta.', 'ok');
+          setTimeout(function () { window.location.href = 'index.html'; }, 1200);
         }
       });
     });

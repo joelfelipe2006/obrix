@@ -156,11 +156,16 @@
     if (alvo) alvo.focus();
   }
 
-  UI.erro = function (e) {
-    if (e && e.jaExibido) return;
+  /** O texto de um erro da API, com os campos recusados, se houver. */
+  UI.mensagemDeErro = function (e) {
     var msg = (e && (e.mensagem || e.message)) || 'Ocorreu um erro inesperado.';
     if (e && e.campos && e.campos.length) msg += ' (' + e.campos.join('; ') + ')';
-    UI.toast(msg, 'erro');
+    return msg;
+  };
+
+  UI.erro = function (e) {
+    if (e && e.jaExibido) return;
+    UI.toast(UI.mensagemDeErro(e), 'erro');
     if (e && e.codigo === 'NAO_AUTENTICADO') {
       setTimeout(function () { global.location.href = 'entrar.html'; }, 1200);
     }
@@ -189,6 +194,13 @@
    *
    * A area de avisos fica de fora do inert e entra na volta do Tab: um erro
    * pode aparecer por cima do modal, e so sai quando alguem o fecha.
+   *
+   * aoConfirmar(fundo) decide o que acontece ao confirmar:
+   *   - devolve false: o modal continua aberto (erro de preenchimento);
+   *   - devolve uma Promise (a chamada a API): o modal espera a resposta, com
+   *     os botoes travados. No sucesso, fecha e chama aoConcluir(resposta). No
+   *     erro, continua aberto, com o erro dentro dele e o que foi digitado;
+   *   - devolve qualquer outra coisa: fecha na hora.
    */
   UI.abrirModal = function (opcoes) {
     var anterior = document.activeElement;
@@ -197,12 +209,13 @@
     var fundo = document.createElement('div');
     fundo.className = 'modal-fundo';
     fundo.innerHTML =
-      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">' +
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1">' +
         '<div class="modal-cabecalho">' +
           '<h2 id="modal-titulo">' + UI.escapar(opcoes.titulo) + '</h2>' +
           '<button type="button" class="modal-fechar" aria-label="Fechar">&times;</button>' +
         '</div>' +
         '<div class="modal-corpo">' + (opcoes.corpo || '') + '</div>' +
+        '<div class="modal-erro" role="alert"></div>' +
         '<div class="modal-rodape">' +
           '<button type="button" class="btn btn-secundario" data-acao="cancelar">' +
             UI.escapar(opcoes.rotuloCancelar || 'Voltar') + '</button>' +
@@ -238,7 +251,7 @@
     }
 
     function aoTeclar(ev) {
-      if (ev.key === 'Escape') fechar();
+      if (ev.key === 'Escape') desistir();
       if (ev.key === 'Tab') prenderFoco(ev);
     }
     document.addEventListener('keydown', aoTeclar);
@@ -251,19 +264,52 @@
       var atual = itens.indexOf(document.activeElement);
       var ultimo = itens.length - 1;
 
+      // Durante o envio, um modal sem campos nao tem nada focavel.
+      if (!itens.length) { ev.preventDefault(); return; }
+
       if (ev.shiftKey ? atual <= 0 : atual === -1 || atual === ultimo) {
         ev.preventDefault();
         itens[ev.shiftKey ? ultimo : 0].focus();
       }
     }
 
-    fundo.querySelector('.modal-fechar').addEventListener('click', fechar);
-    fundo.querySelector('[data-acao="cancelar"]').addEventListener('click', fechar);
-    fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo) fechar(); });
+    var botaoX = fundo.querySelector('.modal-fechar');
+    var botaoCancelar = fundo.querySelector('[data-acao="cancelar"]');
+    var botaoConfirmar = fundo.querySelector('[data-acao="confirmar"]');
+    var areaErro = fundo.querySelector('.modal-erro');
+    var enviando = false;
 
-    fundo.querySelector('[data-acao="confirmar"]').addEventListener('click', function () {
+    /** Fechar por vontade da pessoa. Com a acao em andamento, espera a resposta. */
+    function desistir() { if (!enviando) fechar(); }
+
+    function travar(sim) {
+      enviando = sim;
+      botaoX.disabled = sim;
+      botaoCancelar.disabled = sim;
+      UI.ocupado(botaoConfirmar, sim, 'Enviando...');
+      // O botao desabilitado perde o foco: ele fica no modal e volta no erro.
+      (sim ? fundo.querySelector('.modal') : botaoConfirmar).focus();
+    }
+
+    botaoX.addEventListener('click', desistir);
+    botaoCancelar.addEventListener('click', desistir);
+    fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo) desistir(); });
+
+    botaoConfirmar.addEventListener('click', function () {
+      if (enviando) return;
+      areaErro.textContent = '';
       var resultado = opcoes.aoConfirmar ? opcoes.aoConfirmar(fundo) : true;
-      if (resultado !== false) fechar();
+      if (resultado === false) return;
+      if (!resultado || typeof resultado.then !== 'function') { fechar(); return; }
+
+      travar(true);
+      resultado.then(function (resposta) {
+        fechar();
+        if (opcoes.aoConcluir) opcoes.aoConcluir(resposta);
+      }, function (e) {
+        travar(false);
+        areaErro.textContent = UI.mensagemDeErro(e);
+      }).catch(UI.erro);
     });
 
     return { fechar: fechar, elemento: fundo };

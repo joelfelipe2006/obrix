@@ -244,17 +244,13 @@
           ? [{ campo: 'valorPago', mensagem: 'Informe quanto você pagou, com valor maior que zero.' }]
           : [])) return false;
         // O resultado depende do valor: igual conclui, diferente contesta.
-        Api.acao(s.id, 'confirmar', { valorPago: valorPago })
-          .then(function (r) {
-            if (r && r.status === 'CONTESTADA') {
-              UI.toast('O valor informado é diferente do registrado pelo profissional. ' +
-                       'A conclusão voltou para ele revisar e nenhuma comissão foi cobrada.', 'ok');
-            } else {
-              UI.toast('Serviço confirmado. Comissão registrada ao profissional.', 'ok');
-            }
-            return carregar();
-          })
-          .catch(UI.erro);
+        return Api.acao(s.id, 'confirmar', { valorPago: valorPago });
+      },
+      aoConcluir: function (r) {
+        concluirAcao(r && r.status === 'CONTESTADA'
+          ? 'O valor informado é diferente do registrado pelo profissional. ' +
+            'A conclusão voltou para ele revisar e nenhuma comissão foi cobrada.'
+          : 'Serviço confirmado. Comissão registrada ao profissional.');
       }
     });
   }
@@ -295,9 +291,9 @@
           UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'O motivo é obrigatório para contestar.' }]);
           return false;
         }
-        executar(s.id, 'contestar', { motivo: motivo },
-                 'Contestação enviada. Nenhuma cobrança foi gerada.');
-      }
+        return Api.acao(s.id, 'contestar', { motivo: motivo });
+      },
+      aoConcluir: function () { concluirAcao('Contestação enviada. Nenhuma cobrança foi gerada.'); }
     });
     return modal;
   }
@@ -321,8 +317,9 @@
           UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo do cancelamento.' }]);
           return false;
         }
-        executar(s.id, 'cancelar', { motivo: motivo }, 'Solicitação cancelada.');
-      }
+        return Api.acao(s.id, 'cancelar', { motivo: motivo });
+      },
+      aoConcluir: function () { concluirAcao('Solicitação cancelada.'); }
     });
   }
 
@@ -353,20 +350,18 @@
 
       aoConfirmar: function (fundo) {
         var marcada = fundo.querySelector('input[name="nota"]:checked');
-        executar(s.id, 'avaliar', {
+        return Api.acao(s.id, 'avaliar', {
           nota: Number(marcada.value),
           comentario: fundo.querySelector('#comentario').value.trim()
-        }, 'Avaliação enviada. Obrigado!');
-      }
+        });
+      },
+      aoConcluir: function () { concluirAcao('Avaliação enviada. Obrigado!'); }
     });
   }
 
-  function executar(id, acao, corpo, mensagemDeSucesso) {
-    Api.acao(id, acao, corpo)
-      .then(function () {
-        UI.toast(mensagemDeSucesso, 'ok');
-        return carregar();
-      })
-      .catch(UI.erro);
+  /** Depois do sucesso: avisa e traz a lista atualizada. */
+  function concluirAcao(mensagem) {
+    UI.toast(mensagem, 'ok');
+    carregar().catch(UI.erro);
   }
 })();
