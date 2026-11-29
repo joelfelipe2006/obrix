@@ -306,6 +306,12 @@ Decisões de interface: o status nunca é indicado só pela cor; o telefone não
 antes do aceite; prestadores sem avaliação ficam em bloco separado; "Contestar" tem peso
 visual menor que "Confirmar", mas fica sempre visível.
 
+Acessibilidade (WCAG 2.2 AA): o modal prende o foco e deixa o fundo `inert`; erros de
+validação aparecem no campo (`UI.mostrarErros`), com `aria-invalid`, `aria-describedby` e
+foco no primeiro campo inválido; avisos de erro usam `role="alert"` e só saem quando
+fechados. Um campo obrigatório leva `required`, `aria-required="true"` e indicação no
+rótulo. Toda página começa pelo link para `<main id="conteudo">`.
+
 ---
 
 ## 6. Convenções de código
@@ -412,8 +418,8 @@ node --test src/test/js/*.test.js   # front-end, sem dependências
 ```
 
 São **159 testes no back-end** (JUnit 5 + AssertJ), entre unidade e integração, e
-**24 no front-end**. O `mvn test` também gera o relatório de cobertura do JaCoCo em
-`target/site/jacoco/index.html`. Na última medição (25/11/2026), a cobertura do back-end
+**74 no front-end**. O `mvn test` também gera o relatório de cobertura do JaCoCo em
+`target/site/jacoco/index.html`. Na última medição (28/11/2026), a cobertura do back-end
 foi de 88,3% das linhas (864/979), 85,4% das instruções e 79,7% dos ramos; o pacote
 `solicitacao` ficou em 98,8% das linhas.
 
@@ -447,7 +453,9 @@ o login passa por `POST /auth/login` de verdade):
 `static/js` rodam num contexto isolado do Node (`ambiente.js`), com `fetch` simulado.
 Cobrem a escolha entre API e demonstração, o formato de página, o "carregar mais", o
 cálculo da comissão, a conta, a regra do valor pago e a confirmação às cegas no
-`demo.js`.
+`demo.js`. Com um DOM mínimo (`dom.js`), cobrem também a acessibilidade: foco preso no
+modal, erros de campo com ARIA, avisos, abas e o link "Pular para o conteúdo" nas 9
+páginas.
 
 Para testar manualmente, suba em `dev`, entre como cliente e como prestador em
 navegadores diferentes (ou em janela anônima) e confira as tabelas `cobranca` e
