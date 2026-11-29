@@ -26,13 +26,8 @@
     lista = document.getElementById('lista');
     abas = document.getElementById('abas');
 
-    abas.addEventListener('click', function (ev) {
-      var botao = ev.target.closest('.aba');
-      if (!botao) return;
-      filtroAtual = botao.dataset.filtro;
-      abas.querySelectorAll('.aba').forEach(function (a) {
-        a.setAttribute('aria-selected', String(a === botao));
-      });
+    UI.ligarAbas(abas, lista, function (filtro) {
+      filtroAtual = filtro;
       desenhar();
     });
 
@@ -44,6 +39,7 @@
   }).catch(UI.erro);
 
   function carregar() {
+    UI.segurarFoco(lista);
     lista.innerHTML = '<p class="painel-apoio">Carregando...</p>';
     return Promise.all([Api.minhasSolicitacoes(0), regras || Api.regras()]).then(function (r) {
       var pagina = r[0];
@@ -67,6 +63,7 @@
   }
 
   function desenhar() {
+    UI.segurarFoco(lista);
     atualizarContadorDaAba();
 
     var filtradas = solicitacoes.filter(GRUPOS[filtroAtual]);

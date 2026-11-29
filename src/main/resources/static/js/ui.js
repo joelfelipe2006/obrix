@@ -354,6 +354,62 @@
     inserirNoTopo(faixa);
   };
 
+  /* ---------------------------------------------------------------- abas */
+
+  /**
+   * Liga um grupo de abas ao painel que elas filtram. So a aba selecionada
+   * entra na ordem do Tab; as setas, Home e End andam entre elas e ja trocam
+   * o filtro, porque os dados estao na tela e a troca e imediata.
+   */
+  UI.ligarAbas = function (grupo, painel, aoEscolher) {
+    var abas = Array.prototype.slice.call(grupo.querySelectorAll('[role="tab"]'));
+
+    function marcar(escolhida) {
+      abas.forEach(function (a) {
+        a.setAttribute('aria-selected', String(a === escolhida));
+        a.setAttribute('tabindex', a === escolhida ? '0' : '-1');
+      });
+      painel.setAttribute('aria-labelledby', escolhida.id);
+    }
+
+    function escolher(aba) {
+      marcar(aba);
+      aoEscolher(aba.dataset.filtro);
+    }
+
+    marcar(grupo.querySelector('[aria-selected="true"]'));
+
+    grupo.addEventListener('click', function (ev) {
+      var aba = ev.target.closest('[role="tab"]');
+      if (aba) escolher(aba);
+    });
+
+    grupo.addEventListener('keydown', function (ev) {
+      var i = abas.indexOf(ev.target.closest('[role="tab"]'));
+      var destinos = {
+        ArrowRight: (i + 1) % abas.length,
+        ArrowLeft: (i - 1 + abas.length) % abas.length,
+        Home: 0,
+        End: abas.length - 1
+      };
+      if (i === -1 || destinos[ev.key] === undefined) return;
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // atalhos do navegador, como Alt+seta
+      ev.preventDefault();
+      abas[destinos[ev.key]].focus();
+      escolher(abas[destinos[ev.key]]);
+    });
+  };
+
+  /**
+   * Chamar antes de redesenhar uma lista. Se o foco esta num botao que vai
+   * sair da tela, ele passa para a propria lista, em vez de voltar ao inicio
+   * da pagina.
+   */
+  UI.segurarFoco = function (lista) {
+    var atual = document.activeElement;
+    if (atual !== lista && lista.contains(atual)) lista.focus({ preventScroll: true });
+  };
+
   /* --------------------------------------------------------- formularios */
 
   UI.lerFormulario = function (form) {

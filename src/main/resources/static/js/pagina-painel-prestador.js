@@ -27,13 +27,8 @@
     abas = document.getElementById('abas');
     indicadores = document.getElementById('indicadores');
 
-    abas.addEventListener('click', function (ev) {
-      var botao = ev.target.closest('.aba');
-      if (!botao) return;
-      filtroAtual = botao.dataset.filtro;
-      abas.querySelectorAll('.aba').forEach(function (a) {
-        a.setAttribute('aria-selected', String(a === botao));
-      });
+    UI.ligarAbas(abas, lista, function (filtro) {
+      filtroAtual = filtro;
       desenhar();
     });
 
@@ -42,6 +37,7 @@
   }).catch(UI.erro);
 
   function carregar() {
+    UI.segurarFoco(lista);
     lista.innerHTML = '<p class="painel-apoio">Carregando...</p>';
     return Promise.all([Api.minhasSolicitacoes(0), Api.extrato(0), regras || Api.regras()]).then(function (r) {
       regras = r[2];
@@ -108,6 +104,7 @@
   }
 
   function desenhar() {
+    UI.segurarFoco(lista);
     var pendentes = solicitacoes.filter(GRUPOS.pendentes).length;
     abas.querySelector('[data-filtro="pendentes"]').innerHTML =
       'Solicitacoes' + (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');

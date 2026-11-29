@@ -40,14 +40,14 @@
 
   <div class="indicadores" id="indicadores"></div>
 
-  <div class="abas" role="tablist" id="abas">
-    <button class="aba" role="tab" data-filtro="pendentes" aria-selected="true">Solicitacoes</button>
-    <button class="aba" role="tab" data-filtro="andamento" aria-selected="false">Em andamento</button>
-    <button class="aba" role="tab" data-filtro="concluidos" aria-selected="false">Concluidos</button>
-    <button class="aba" role="tab" data-filtro="extrato" aria-selected="false">Cobrancas</button>
+  <div class="abas" role="tablist" id="abas" aria-label="Secoes do painel">
+    <button type="button" class="aba" role="tab" id="aba-pendentes" aria-controls="lista" data-filtro="pendentes" aria-selected="true">Solicitacoes</button>
+    <button type="button" class="aba" role="tab" id="aba-andamento" aria-controls="lista" data-filtro="andamento" aria-selected="false">Em andamento</button>
+    <button type="button" class="aba" role="tab" id="aba-concluidos" aria-controls="lista" data-filtro="concluidos" aria-selected="false">Concluidos</button>
+    <button type="button" class="aba" role="tab" id="aba-extrato" aria-controls="lista" data-filtro="extrato" aria-selected="false">Cobrancas</button>
   </div>
 
-  <div id="lista"></div>
+  <div id="lista" role="tabpanel" aria-labelledby="aba-pendentes" tabindex="0"></div>
 </main>
 
 <footer class="rodape">
