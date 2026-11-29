@@ -23,6 +23,7 @@
   --superficie:  #ffffff;
   --linha:       #dde3ea;
   --linha-forte: #c3ccd8;
+  --borda-campo: #7f8a9e; /* 3,48:1 sobre branco e 3,27:1 sobre o fundo */
   --texto:       #16233f;
   --texto-2:     #51607a;
   --texto-3:     #5f6b7f; /* 5,38:1 sobre branco e 5,06:1 sobre o fundo */
@@ -182,7 +183,7 @@ img, svg { max-width: 100%; }
 }
 .campo input, .campo select, .campo textarea {
   font-family: inherit; font-size: 16px; color: var(--texto);
-  background: var(--superficie); border: 1px solid var(--linha-forte);
+  background: var(--superficie); border: 1px solid var(--borda-campo);
   border-radius: var(--raio-sm); padding: 11px 13px; width: 100%;
   min-height: 44px;
 }
@@ -207,7 +208,7 @@ legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: var(--e2)
 .caixa-selecao { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .caixa-selecao label {
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
-  border: 1px solid var(--linha-forte); border-radius: var(--raio-pill);
+  border: 1px solid var(--borda-campo); border-radius: var(--raio-pill);
   padding: 8px 14px; font-size: 14px; background: var(--superficie);
 }
 .caixa-selecao input { accent-color: var(--verde); width: 16px; height: 16px; min-height: 0; }
