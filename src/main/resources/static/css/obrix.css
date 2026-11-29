@@ -323,7 +323,15 @@ legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: var(--e2)
   background: var(--navy); color: #fff; border-radius: var(--raio-sm);
   padding: var(--e3) var(--e4); font-size: 14.5px; box-shadow: var(--sombra-forte);
 }
-.toast-erro { background: var(--erro); }
+.avisos-status { display: grid; gap: var(--e2); }
+.toast-erro { background: var(--erro); display: flex; align-items: flex-start; gap: var(--e2); }
+.toast-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast-fechar {
+  flex: none; width: 28px; height: 28px; margin: -3px -6px -3px 0; padding: 0;
+  background: none; border: none; color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+}
+/* O azul do foco padrao nao se destaca sobre o vermelho do aviso. */
+.toast-fechar:focus-visible { outline-color: #fff; outline-offset: -2px; }
 .toast-ok   { background: var(--verde-escuro); }
 
 /* --------------------------------------------------------------------------

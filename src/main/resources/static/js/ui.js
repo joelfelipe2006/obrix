@@ -78,21 +78,83 @@
 
   /* --------------------------------------------------------------- avisos */
 
-  UI.toast = function (mensagem, tipo) {
+  /** Tempo em tela dos avisos de sucesso. Os de erro so saem quando fechados. */
+  UI.TEMPO_AVISO = 10000;
+
+  /**
+   * Area dos avisos. A regiao de status existe antes do primeiro aviso, porque
+   * o leitor de tela so anuncia o que muda numa regiao que ele ja conhece.
+   * Os erros ficam fora dela: cada um tem o proprio role="alert".
+   */
+  function areaDeAvisos() {
     var area = document.querySelector('.avisos-flutuantes');
     if (!area) {
       area = document.createElement('div');
       area.className = 'avisos-flutuantes';
-      area.setAttribute('role', 'status');
-      area.setAttribute('aria-live', 'polite');
+      var status = document.createElement('div');
+      status.className = 'avisos-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      area.appendChild(status);
       document.body.appendChild(area);
     }
+    return area;
+  }
+
+  UI.toast = function (mensagem, tipo) {
+    var area = areaDeAvisos();
     var caixa = document.createElement('div');
     caixa.className = 'toast' + (tipo ? ' toast-' + tipo : '');
-    caixa.textContent = mensagem;
+
+    if (tipo !== 'erro') {
+      caixa.textContent = mensagem;
+      area.querySelector('.avisos-status').appendChild(caixa);
+      setTimeout(function () { caixa.remove(); }, UI.TEMPO_AVISO);
+      return;
+    }
+
+    // Como o erro nao some sozinho, repetir a mesma mensagem empilharia copias:
+    // a antiga sai, e a nova entra para ser anunciada de novo.
+    area.querySelectorAll('.toast-erro').forEach(function (antiga) {
+      if (antiga.querySelector('.toast-texto').textContent === mensagem) antiga.remove();
+    });
+
+    var texto = document.createElement('span');
+    texto.className = 'toast-texto';
+    texto.setAttribute('role', 'alert');
+    texto.textContent = mensagem;
+
+    var fechar = document.createElement('button');
+    fechar.className = 'toast-fechar';
+    fechar.setAttribute('type', 'button');
+    fechar.setAttribute('aria-label', 'Fechar aviso');
+    fechar.textContent = '×';
+
+    var origem = document.activeElement;
+    fechar.addEventListener('click', function () {
+      caixa.remove();
+      focarDepoisDoAviso(origem);
+    });
+
+    caixa.appendChild(texto);
+    caixa.appendChild(fechar);
     area.appendChild(caixa);
-    setTimeout(function () { caixa.remove(); }, 4200);
   };
+
+  /**
+   * O botao de fechar sai da pagina com o aviso e levaria o foco junto. O foco
+   * vai para o proximo aviso; sem outro, volta para onde estava quando o erro
+   * apareceu; se esse lugar nao existe mais, vai para o modal ou o conteudo.
+   */
+  function focarDepoisDoAviso(origem) {
+    var origemValida = origem && origem !== document.body &&
+      document.body.contains(origem) && !origem.closest('[inert]');
+    var alvo = document.querySelector('.toast-fechar') ||
+      (origemValida ? origem : null) ||
+      document.querySelector('.modal-fechar') ||
+      document.getElementById('conteudo');
+    if (alvo) alvo.focus();
+  }
 
   UI.erro = function (e) {
     if (e && e.jaExibido) return;
@@ -305,6 +367,7 @@
    */
   UI.iniciarPagina = function (opcoes) {
     opcoes = opcoes || {};
+    areaDeAvisos();
     return global.Api.iniciar().catch(function (e) {
       // Sem conexao com a API: faixa fixa no topo, e a pagina para por aqui.
       // A rejeicao segue adiante, mas marcada, para o UI.erro nao repetir a mensagem.
