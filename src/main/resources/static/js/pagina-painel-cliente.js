@@ -67,7 +67,7 @@
     UI.segurarFoco(lista);
     atualizarContadorDaAba();
 
-    var filtradas = solicitacoes.filter(GRUPOS[filtroAtual]);
+    var filtradas = aguardandoPrimeiro(solicitacoes.filter(GRUPOS[filtroAtual]));
     var mais = UI.botaoCarregarMais(temMais);
     if (!filtradas.length) {
       lista.innerHTML = '<div class="vazio">' +
@@ -78,6 +78,12 @@
       return;
     }
     lista.innerHTML = filtradas.map(cartao).join('') + mais;
+  }
+
+  /** O que espera uma acao da pessoa vem antes; no resto, vale a ordem da API. */
+  function aguardandoPrimeiro(itens) {
+    return itens.filter(GRUPOS.aguardando)
+      .concat(itens.filter(function (s) { return !GRUPOS.aguardando(s); }));
   }
 
   function atualizarContadorDaAba() {
