@@ -389,7 +389,8 @@ table.extrato tfoot td { font-weight: 700; color: var(--texto); background: var(
 .etapa[aria-current="step"] { color: var(--texto); font-weight: 600; }
 .etapa[aria-current="step"] .bolha { background: var(--verde); color: #fff; }
 .etapa.feita .bolha { background: var(--verde-claro); color: var(--verde-escuro); }
-.etapas .traco { width: 18px; height: 1px; background: var(--linha-forte); }
+/* O traco entre as etapas e so visual: fica no CSS, e a lista so tem <li>. */
+.etapa + .etapa::before { content: ""; width: 18px; height: 1px; background: var(--linha-forte); }
 
 /* --------------------------------------------------------------------------
    15. Rodape
