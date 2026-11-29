@@ -276,7 +276,7 @@
         '<p class="painel-apoio">' + UI.escapar(s.descricao) + '</p>' +
         '<div class="campo" style="margin-top:12px">' +
           '<label for="motivo">Motivo — obrigatorio</label>' +
-          '<textarea id="motivo" name="motivo" maxlength="500"></textarea>' +
+          '<textarea id="motivo" name="motivo" maxlength="500" required aria-required="true"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo').value.trim();
@@ -299,8 +299,8 @@
         '<p class="painel-apoio" style="margin-top:6px">' +
           UI.escapar(s.cliente ? s.cliente.nome : '') + '</p>' +
         '<div class="campo" style="margin-top:14px">' +
-          '<label for="valor-final">Valor final acordado</label>' +
-          '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" ' +
+          '<label for="valor-final">Valor final acordado — obrigatório</label>' +
+          '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" required aria-required="true" ' +
             'value="' + (s.valorFinal || '') + '" placeholder="0,00">' +
           '<span class="ajuda">E sobre este valor que a comissao de ' +
             UI.percentual(regras.percentualComissao) + ' sera calculada.</span>' +

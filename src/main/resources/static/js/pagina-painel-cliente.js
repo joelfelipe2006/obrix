@@ -210,8 +210,8 @@
         // Campo vazio de proposito: o cliente informa o que pagou, sem copiar o
         // valor do profissional. E isso que fecha a brecha de subdeclaracao.
         '<div class="campo" style="margin-top:16px">' +
-          '<label for="valor-pago">Quanto você pagou pelo serviço?</label>' +
-          '<input type="number" id="valor-pago" name="valorPago" min="0.01" step="0.01" required ' +
+          '<label for="valor-pago">Quanto você pagou pelo serviço? — obrigatório</label>' +
+          '<input type="number" id="valor-pago" name="valorPago" min="0.01" step="0.01" required aria-required="true" ' +
             'placeholder="0,00">' +
           '<span class="ajuda">Informe o valor que você pagou. Se for diferente do valor ' +
             'registrado pelo profissional, a conclusão volta para ele revisar e nenhuma ' +
@@ -274,7 +274,7 @@
         '</div>' +
         '<div class="campo" style="margin-top:16px">' +
           '<label for="motivo-contestacao">Motivo da contestacao — obrigatorio</label>' +
-          '<textarea id="motivo-contestacao" name="motivo" maxlength="500" ' +
+          '<textarea id="motivo-contestacao" name="motivo" maxlength="500" required aria-required="true" ' +
             'placeholder="Descreva o que nao corresponde ao combinado."></textarea>' +
         '</div>' +
         '<div class="aviso aviso-alerta" style="display:block">' +
@@ -313,7 +313,7 @@
         'nao comecou.</p>' +
         '<div class="campo" style="margin-top:12px">' +
           '<label for="motivo-cancelamento">Motivo — obrigatorio</label>' +
-          '<textarea id="motivo-cancelamento" name="motivo" maxlength="500"></textarea>' +
+          '<textarea id="motivo-cancelamento" name="motivo" maxlength="500" required aria-required="true"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-cancelamento').value.trim();

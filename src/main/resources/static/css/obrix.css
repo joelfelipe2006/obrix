@@ -206,6 +206,9 @@ img, svg { max-width: 100%; }
 .campo .erro, fieldset .erro { display: block; font-size: 13px; color: var(--erro); font-weight: 500; }
 .campo.invalido input, .campo.invalido select, .campo.invalido textarea { border-color: var(--erro); }
 
+.obrigatorio { color: var(--erro); }
+.nota-obrigatorios { font-size: 13px; color: var(--texto-2); margin-bottom: var(--e3); }
+
 .linha-campos { display: grid; gap: var(--e3); }
 @media (min-width: 640px) {
   .linha-campos.duas  { grid-template-columns: 1fr 1fr; }

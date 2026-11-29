@@ -22,9 +22,10 @@
   <div class="colunas">
     <form class="cartao" id="form-conta" novalidate>
       <h2>Dados cadastrais</h2>
+      <p class="nota-obrigatorios">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
       <div class="campo" style="margin-top:14px">
-        <label for="nome">Nome completo</label>
-        <input type="text" id="nome" name="nome" required>
+        <label for="nome">Nome completo <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="text" id="nome" name="nome" required aria-required="true">
       </div>
       <div class="campo">
         <label for="email">E-mail</label>
@@ -33,8 +34,8 @@
       </div>
       <div class="linha-campos duas">
         <div class="campo">
-          <label for="telefone">Telefone</label>
-          <input type="text" id="telefone" name="telefone" required>
+          <label for="telefone">Telefone <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input type="text" id="telefone" name="telefone" required aria-required="true">
         </div>
         <div class="campo" data-bloco="prestador" hidden>
           <label for="cpf">CPF</label>
@@ -48,15 +49,15 @@
           <label for="descricaoProfissional">Descricao profissional</label>
           <textarea id="descricaoProfissional" name="descricaoProfissional" maxlength="500"></textarea>
         </div>
-        <fieldset>
-          <legend>Categorias de atuacao</legend>
+        <fieldset aria-describedby="ajuda-atuacao">
+          <legend>Categorias de atuacao <span class="obrigatorio" aria-hidden="true">*</span></legend>
           <div class="caixa-selecao" id="categorias"></div>
         </fieldset>
-        <fieldset style="margin-top:16px">
-          <legend>Regioes de atuacao</legend>
+        <fieldset style="margin-top:16px" aria-describedby="ajuda-atuacao">
+          <legend>Regioes de atuacao <span class="obrigatorio" aria-hidden="true">*</span></legend>
           <div class="caixa-selecao" id="regioes"></div>
         </fieldset>
-        <span class="ajuda">Mantenha ao menos uma categoria e uma regiao ativas.</span>
+        <span class="ajuda" id="ajuda-atuacao">Mantenha ao menos uma categoria e uma regiao ativas.</span>
       </div>
 
       <button type="submit" class="btn btn-primario" style="margin-top:16px">Salvar alteracoes</button>

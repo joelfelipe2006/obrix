@@ -22,13 +22,14 @@
     <p class="painel-apoio">Acesse para solicitar servicos e acompanhar os seus pedidos.</p>
 
     <form class="cartao" id="form-entrar" novalidate>
+      <p class="nota-obrigatorios">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
       <div class="campo">
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" autocomplete="email" required>
+        <label for="email">E-mail <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" required aria-required="true">
       </div>
       <div class="campo">
-        <label for="senha">Senha</label>
-        <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+        <label for="senha">Senha <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="password" id="senha" name="senha" autocomplete="current-password" required aria-required="true">
       </div>
       <button type="submit" class="btn btn-primario btn-bloco">Entrar</button>
       <p class="alternativa">Ainda nao tem conta? <a href="criar-conta.html">Criar conta</a></p>
