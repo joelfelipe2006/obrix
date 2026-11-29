@@ -297,6 +297,8 @@ legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: var(--e2)
   border-radius: var(--raio); box-shadow: var(--sombra); padding: var(--e4);
 }
 .cartao + .cartao { margin-top: var(--e3); }
+/* Numa grade, quem separa os cartoes e o gap: a margem desalinharia as colunas. */
+.grade > .cartao + .cartao { margin-top: 0; }
 .cartao-destaque { border-color: var(--alerta); box-shadow: var(--sombra-forte); }
 
 .painel { padding-block: var(--e5) var(--e8); }
