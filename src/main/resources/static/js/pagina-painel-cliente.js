@@ -331,8 +331,8 @@
 
   function abrirAvaliacao(s) {
     var estrelas = [1, 2, 3, 4, 5].map(function (n) {
-      return '<label><input type="radio" name="nota" value="' + n + '"' +
-             (n === 5 ? ' checked' : '') + '> ' + n + '</label>';
+      // Nenhuma nota vem marcada: enviar sem escolher daria nota maxima sem querer.
+      return '<label><input type="radio" name="nota" value="' + n + '" required> ' + n + '</label>';
     }).join('');
 
     UI.abrirModal({
@@ -344,7 +344,7 @@
         '<p class="painel-apoio">' + UI.escapar(s.prestador.nome) + ' &middot; ' +
           UI.escapar(s.descricao) + '</p>' +
         '<fieldset class="campo" style="margin-top:14px">' +
-          '<legend>Sua nota</legend>' +
+          '<legend>Sua nota, de 1 a 5 — obrigatório</legend>' +
           '<div class="caixa-selecao" id="notas">' + estrelas + '</div>' +
         '</fieldset>' +
         '<div class="campo">' +
@@ -356,6 +356,9 @@
 
       aoConfirmar: function (fundo) {
         var marcada = fundo.querySelector('input[name="nota"]:checked');
+        if (UI.mostrarErros(fundo, marcada ? [] : [{ campo: 'nota', mensagem: 'Escolha uma nota de 1 a 5.' }])) {
+          return false;
+        }
         return Api.acao(s.id, 'avaliar', {
           nota: Number(marcada.value),
           comentario: fundo.querySelector('#comentario').value.trim()
