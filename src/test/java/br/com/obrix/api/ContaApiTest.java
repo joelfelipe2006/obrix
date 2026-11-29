@@ -251,7 +251,7 @@ class ContaApiTest extends ApiTestBase {
             tarefas.anonimizarContasEmExclusao();
 
             Map<String, Object> u = jdbc.queryForMap("select nome, email, telefone from usuario where id = ?", id);
-            assertThat(u.get("nome")).isEqualTo("Usuario removido");
+            assertThat(u.get("nome")).isEqualTo("Usuário removido");
             assertThat((String) u.get("email")).doesNotContain("anon.prestador");
             assertThat(u.get("telefone")).isEqualTo("");
 

@@ -111,7 +111,7 @@ public abstract class Usuario {
     }
 
     public void anonimizar() {
-        this.nome = "Usuario removido";
+        this.nome = "Usuário removido";
         this.email = "removido+" + id + "@obrix.invalid";
         this.telefone = "";
         this.senhaHash = "";
