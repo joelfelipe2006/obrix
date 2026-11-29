@@ -335,8 +335,13 @@
     faixa.querySelector('[data-tentar-de-novo]').addEventListener('click', function () {
       global.location.reload();
     });
-    document.body.insertBefore(faixa, document.body.firstChild);
+    inserirNoTopo(faixa);
   };
+
+  /** Acima do cabecalho, mas depois de "Pular para o conteudo", que e o primeiro no Tab. */
+  function inserirNoTopo(faixa) {
+    document.body.insertBefore(faixa, document.querySelector('[data-topo]') || document.body.firstChild);
+  }
 
   UI.montarFaixaDemo = function () {
     if (document.querySelector('.faixa-demo')) return;
@@ -346,7 +351,7 @@
       'rodando sem back-end, com um modulo local no navegador. ' +
       'Entre com <strong>ana@exemplo.com</strong> ou <strong>carlos@exemplo.com</strong>, ' +
       'senha <strong>obrix123</strong>.</div>';
-    document.body.insertBefore(faixa, document.body.firstChild);
+    inserirNoTopo(faixa);
   };
 
   /* --------------------------------------------------------- formularios */
