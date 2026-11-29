@@ -113,6 +113,16 @@
   }
 
   function ligarPrivacidade() {
+    // Diz exatamente o que ha no arquivo, que muda com o perfil.
+    document.getElementById('explica-exportar').textContent =
+      'Arquivo JSON com nome, e-mail, telefone, ' +
+      (conta.perfil === 'PRESTADOR'
+        ? 'CPF parcialmente oculto, descrição profissional e os códigos das categorias e regiões'
+        : 'endereço') +
+      ', além do perfil, do número e da situação da conta, da indicação de e-mail verificado ' +
+      'e da versão dos termos aceitos. ' +
+      'Não inclui solicitações, avaliações, cobranças nem notificações.';
+
     document.getElementById('exportar').addEventListener('click', function () {
       var arquivo = new Blob([JSON.stringify(conta, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(arquivo);
@@ -121,7 +131,7 @@
       link.download = 'obrix-meus-dados.json';
       link.click();
       URL.revokeObjectURL(url);
-      UI.toast('Arquivo gerado com os seus dados.', 'ok');
+      UI.toast('Arquivo gerado com os seus dados cadastrais.', 'ok');
     });
 
     document.getElementById('desativar').addEventListener('click', function () {
@@ -152,8 +162,8 @@
         corpo:
           '<p>A exclusão é <strong>anonimização</strong>, não apagamento.</p>' +
           '<ul class="lista-efeitos" style="margin-top:10px;padding-left:18px;color:var(--texto-2)">' +
-            '<li>Seus dados pessoais são anonimizados em até 30 dias.</li>' +
-            '<li>O histórico dos serviços e as cobranças permanecem, sem identificar você.</li>' +
+            '<li>Nome, e-mail, telefone, CPF e endereço são apagados 30 dias depois do pedido.</li>' +
+            '<li>O histórico dos serviços e as cobranças permanecem, com "Usuário removido" no lugar do seu nome.</li>' +
             '<li>A conta deixa de autenticar imediatamente.</li>' +
           '</ul>' +
           '<p style="margin-top:10px;font-size:13.5px;color:var(--texto-3)">' +
