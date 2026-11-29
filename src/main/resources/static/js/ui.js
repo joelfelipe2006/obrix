@@ -169,10 +169,6 @@
   /* ---------------------------------------------------------------- modal */
 
   /**
-   * Modal acessivel: fecha no Esc, devolve o foco ao elemento que o abriu e
-   * nao deixa o fundo rolar enquanto esta aberto.
-   */
-  /**
    * Botao "Carregar mais" para o fim de uma lista paginada. So aparece quando
    * a API disse que ha mais itens (temMais). A tela trata o clique pelo
    * atributo data-carregar-mais.
@@ -184,8 +180,19 @@
            '</div>';
   };
 
+  var FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled])';
+
+  /**
+   * Modal acessivel: prende o foco, deixa o resto da pagina inerte, fecha no
+   * Esc, devolve o foco ao elemento que o abriu e nao deixa o fundo rolar.
+   *
+   * A area de avisos fica de fora do inert e entra na volta do Tab: um erro
+   * pode aparecer por cima do modal, e so sai quando alguem o fecha.
+   */
   UI.abrirModal = function (opcoes) {
     var anterior = document.activeElement;
+    var avisos = areaDeAvisos();
 
     var fundo = document.createElement('div');
     fundo.className = 'modal-fundo';
@@ -204,21 +211,51 @@
         '</div>' +
       '</div>';
 
+    // So entra na lista o que este modal tornou inerte: ao fechar, o que ja
+    // estava inerte por outro motivo continua assim.
+    var inertes = Array.prototype.filter.call(document.body.children, function (el) {
+      return el !== avisos && !el.hasAttribute('inert');
+    });
+    inertes.forEach(function (el) { el.setAttribute('inert', ''); });
+
     document.body.appendChild(fundo);
     document.body.style.overflow = 'hidden';
 
     var primeiroCampo = fundo.querySelector('input, textarea, select');
+    if (primeiroCampo && primeiroCampo.type === 'radio') {
+      // Num grupo de opcoes, o foco comeca na que esta marcada.
+      primeiroCampo = fundo.querySelector('input[name="' + primeiroCampo.name + '"]:checked') || primeiroCampo;
+    }
     (primeiroCampo || fundo.querySelector('[data-acao="confirmar"]')).focus();
 
     function fechar() {
       document.removeEventListener('keydown', aoTeclar);
+      inertes.forEach(function (el) { el.removeAttribute('inert'); });
       fundo.remove();
       document.body.style.overflow = '';
+      // Depois de tirar o inert: elemento inerte nao recebe foco.
       if (anterior && anterior.focus) anterior.focus();
     }
 
-    function aoTeclar(ev) { if (ev.key === 'Escape') fechar(); }
+    function aoTeclar(ev) {
+      if (ev.key === 'Escape') fechar();
+      if (ev.key === 'Tab') prenderFoco(ev);
+    }
     document.addEventListener('keydown', aoTeclar);
+
+    /** So as pontas sao tratadas; no meio do caminho, o Tab e o do navegador. */
+    function prenderFoco(ev) {
+      // A area de avisos vem antes do modal na pagina, e a ordem aqui e a mesma.
+      var itens = Array.prototype.slice.call(avisos.querySelectorAll(FOCAVEIS))
+        .concat(Array.prototype.slice.call(fundo.querySelectorAll(FOCAVEIS)));
+      var atual = itens.indexOf(document.activeElement);
+      var ultimo = itens.length - 1;
+
+      if (ev.shiftKey ? atual <= 0 : atual === -1 || atual === ultimo) {
+        ev.preventDefault();
+        itens[ev.shiftKey ? ultimo : 0].focus();
+      }
+    }
 
     fundo.querySelector('.modal-fechar').addEventListener('click', fechar);
     fundo.querySelector('[data-acao="cancelar"]').addEventListener('click', fechar);
