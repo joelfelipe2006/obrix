@@ -6,6 +6,6 @@ import br.com.obrix.shared.RegraDeNegocioException;
 public class TransicaoInvalidaException extends RegraDeNegocioException {
     public TransicaoInvalidaException(StatusSolicitacao de, StatusSolicitacao para) {
         super("TRANSICAO_INVALIDA",
-              "Nao e possivel passar de %s para %s.".formatted(de, para));
+              "Não é possível passar de %s para %s.".formatted(de, para));
     }
 }

@@ -18,12 +18,12 @@ public final class SolicitacaoDtos {
             @NotNull Long categoriaId,
             @NotNull Long regiaoId,
             @NotBlank @Size(max = 1000) String descricao,
-            @NotNull @FutureOrPresent(message = "A data desejada nao pode estar no passado")
+            @NotNull @FutureOrPresent(message = "A data desejada não pode estar no passado")
             LocalDate dataDesejada,
             @NotNull @Valid EnderecoDto enderecoExecucao) { }
 
     public record MotivoRequest(
-            @NotBlank(message = "O motivo e obrigatorio") @Size(max = 500) String motivo) { }
+            @NotBlank(message = "O motivo é obrigatório") @Size(max = 500) String motivo) { }
 
     public record ConclusaoRequest(
             @NotNull @DecimalMin(value = "0.01", message = "O valor deve ser maior que zero")

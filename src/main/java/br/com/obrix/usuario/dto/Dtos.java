@@ -12,7 +12,7 @@ public final class Dtos {
     private Dtos() { }
 
     public record EnderecoDto(
-            @Pattern(regexp = "\\d{5}-?\\d{3}", message = "CEP invalido") String cep,
+            @Pattern(regexp = "\\d{5}-?\\d{3}", message = "CEP inválido") String cep,
             @NotBlank String logradouro,
             @NotBlank String numero,
             @NotBlank String bairro,
@@ -25,10 +25,10 @@ public final class Dtos {
             @NotBlank @Size(max = 20) String telefone,
             @NotBlank @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres")
             @Pattern(regexp = ".*[A-Za-z].*", message = "A senha deve conter letras")
-            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter numeros")
+            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter números")
             String senha,
             @NotNull @Valid EnderecoDto endereco,
-            @AssertTrue(message = "E preciso aceitar os termos de uso") boolean aceiteTermos) { }
+            @AssertTrue(message = "É preciso aceitar os termos de uso") boolean aceiteTermos) { }
 
     public record CadastroPrestadorRequest(
             @NotBlank @Size(max = 120) String nome,
@@ -36,14 +36,14 @@ public final class Dtos {
             @NotBlank @Size(max = 20) String telefone,
             @NotBlank @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres")
             @Pattern(regexp = ".*[A-Za-z].*", message = "A senha deve conter letras")
-            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter numeros")
+            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter números")
             String senha,
-            @NotBlank @Pattern(regexp = "\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}", message = "CPF invalido")
+            @NotBlank @Pattern(regexp = "\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}", message = "CPF inválido")
             String cpf,
             @Size(max = 500) String descricaoProfissional,
             @NotEmpty(message = "Selecione ao menos uma categoria") List<Long> categoriaIds,
-            @NotEmpty(message = "Selecione ao menos uma regiao") List<Long> regiaoIds,
-            @AssertTrue(message = "E preciso aceitar os termos de uso") boolean aceiteTermos) { }
+            @NotEmpty(message = "Selecione ao menos uma região") List<Long> regiaoIds,
+            @AssertTrue(message = "É preciso aceitar os termos de uso") boolean aceiteTermos) { }
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String senha) { }
 
@@ -82,6 +82,6 @@ public final class Dtos {
             // Mesma forca exigida no cadastro.
             @NotBlank @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres")
             @Pattern(regexp = ".*[A-Za-z].*", message = "A senha deve conter letras")
-            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter numeros")
+            @Pattern(regexp = ".*\\d.*", message = "A senha deve conter números")
             String novaSenha) { }
 }

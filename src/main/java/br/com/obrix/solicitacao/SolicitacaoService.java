@@ -88,24 +88,24 @@ public class SolicitacaoService {
         CategoriaServico categoria = categorias.findById(categoriaId)
                 .orElseThrow(() -> new NaoEncontradoException("Categoria", categoriaId));
         RegiaoAtuacao regiao = regioes.findById(regiaoId)
-                .orElseThrow(() -> new NaoEncontradoException("Regiao", regiaoId));
+                .orElseThrow(() -> new NaoEncontradoException("Região", regiaoId));
 
         // RF12: o sistema impede o envio quando a categoria ou a regiao nao
         // correspondem as cadastradas pelo prestador.
         if (!prestador.atende(categoria, regiao)) {
             throw new RegraDeNegocioException("FORA_DE_ATUACAO",
-                    "Este profissional nao atende essa categoria nessa regiao.");
+                    "Este profissional não atende essa categoria nessa região.");
         }
         if (!prestador.podeOperar()) {
             throw new RegraDeNegocioException("PRESTADOR_INDISPONIVEL",
-                    "Este profissional nao esta disponivel no momento.");
+                    "Este profissional não está disponível no momento.");
         }
 
         Solicitacao solicitacao = new Solicitacao(cliente, prestador, categoria, regiao,
                 descricao, dataDesejada, enderecoExecucao);
         solicitacoes.save(solicitacao);
 
-        notificacoes.criar(prestador, "Voce recebeu uma nova solicitacao de " + cliente.getNome() + ".");
+        notificacoes.criar(prestador, "Você recebeu uma nova solicitação de " + cliente.getNome() + ".");
         log.info("Solicitacao {} criada: cliente={} prestador={}",
                 solicitacao.getId(), clienteId, prestadorId);
         return solicitacao;
@@ -114,7 +114,7 @@ public class SolicitacaoService {
     @Transactional(readOnly = true)
     public Solicitacao buscar(Long id, Long usuarioId) {
         Solicitacao s = solicitacoes.buscarComHistorico(id)
-                .orElseThrow(() -> new NaoEncontradoException("Solicitacao", id));
+                .orElseThrow(() -> new NaoEncontradoException("Solicitação", id));
         exigirParteInteressada(s, usuarioId);
         return s;
     }
@@ -138,7 +138,7 @@ public class SolicitacaoService {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.aceitar();
         notificacoes.criar(s.getCliente(),
-                s.getPrestador().getNome() + " aceitou a sua solicitacao. Os contatos foram liberados.");
+                s.getPrestador().getNome() + " aceitou a sua solicitação. Os contatos foram liberados.");
         return s;
     }
 
@@ -146,7 +146,7 @@ public class SolicitacaoService {
     public Solicitacao recusar(Long id, Long prestadorId, String motivo) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.recusar(motivo);
-        notificacoes.criar(s.getCliente(), "Sua solicitacao foi recusada. Motivo: " + motivo);
+        notificacoes.criar(s.getCliente(), "Sua solicitação foi recusada. Motivo: " + motivo);
         return s;
     }
 
@@ -154,7 +154,7 @@ public class SolicitacaoService {
     public Solicitacao iniciarExecucao(Long id, Long prestadorId) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.iniciarExecucao();
-        notificacoes.criar(s.getCliente(), "O servico foi iniciado.");
+        notificacoes.criar(s.getCliente(), "O serviço foi iniciado.");
         return s;
     }
 
@@ -163,7 +163,7 @@ public class SolicitacaoService {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.registrarConclusao(valorFinal);
         notificacoes.criar(s.getCliente(),
-                "O profissional registrou a conclusao. Confirme ou conteste em ate "
+                "O profissional registrou a conclusão. Confirme ou conteste em até "
                         + prazoConfirmacaoDias + " dias.");
         return s;
     }
@@ -184,7 +184,7 @@ public class SolicitacaoService {
         }
         notificacoes.criar(s.getPrestador(),
                 "O cliente informou um valor diferente do registrado. " + s.getMotivo()
-                        + ". Nenhuma cobranca foi gerada. Revise e registre a conclusao de novo.");
+                        + ". Nenhuma cobrança foi gerada. Revise e registre a conclusão de novo.");
         log.info("Solicitacao {} contestada por divergencia de valor.", s.getId());
         return s;
     }
@@ -194,22 +194,22 @@ public class SolicitacaoService {
         Solicitacao s = carregarDoCliente(id, clienteId);
         s.contestar(motivo);
         notificacoes.criar(s.getPrestador(),
-                "O cliente contestou a conclusao. Motivo: " + motivo
-                        + ". Nenhuma cobranca foi gerada.");
+                "O cliente contestou a conclusão. Motivo: " + motivo
+                        + ". Nenhuma cobrança foi gerada.");
         return s;
     }
 
     @Transactional
     public Solicitacao cancelar(Long id, Long usuarioId, String motivo) {
         Solicitacao s = solicitacoes.findById(id)
-                .orElseThrow(() -> new NaoEncontradoException("Solicitacao", id));
+                .orElseThrow(() -> new NaoEncontradoException("Solicitação", id));
         exigirParteInteressada(s, usuarioId);
 
         boolean ehCliente = s.getCliente().getId().equals(usuarioId);
         s.cancelar(motivo, ehCliente ? AutorTransicao.CLIENTE : AutorTransicao.PRESTADOR);
 
         notificacoes.criar(ehCliente ? s.getPrestador() : s.getCliente(),
-                "A solicitacao foi cancelada. Motivo: " + motivo);
+                "A solicitação foi cancelada. Motivo: " + motivo);
         return s;
     }
 
@@ -217,10 +217,10 @@ public class SolicitacaoService {
     @Transactional
     public Solicitacao confirmarAutomaticamente(Long id) {
         Solicitacao s = solicitacoes.findById(id)
-                .orElseThrow(() -> new NaoEncontradoException("Solicitacao", id));
+                .orElseThrow(() -> new NaoEncontradoException("Solicitação", id));
         if (!s.prazoConfirmacaoExpirado(prazoConfirmacaoDias)) {
             throw new RegraDeNegocioException("PRAZO_NAO_EXPIRADO",
-                    "O prazo de confirmacao ainda nao venceu.");
+                    "O prazo de confirmação ainda não venceu.");
         }
         return concluir(s, true);
     }
@@ -236,7 +236,7 @@ public class SolicitacaoService {
 
         if (cobrancas.existsBySolicitacaoId(s.getId())) {
             throw new RegraDeNegocioException("COBRANCA_DUPLICADA",
-                    "Esta solicitacao ja possui cobranca.");
+                    "Esta solicitação já possui cobrança.");
         }
         Cobranca cobranca = new Cobranca(s, s.getValorFinal(), percentualComissao);
         cobrancas.save(cobranca);
@@ -244,9 +244,9 @@ public class SolicitacaoService {
         s.vincularCobranca(cobranca);
 
         notificacoes.criar(s.getPrestador(),
-                "Servico confirmado. Comissao de " + cobranca.getValorComissao() + " registrada.");
+                "Serviço confirmado. Comissão de " + cobranca.getValorComissao() + " registrada.");
         if (!automatica) {
-            notificacoes.criar(s.getCliente(), "Servico concluido. Voce ja pode avaliar o profissional.");
+            notificacoes.criar(s.getCliente(), "Serviço concluído. Você já pode avaliar o profissional.");
         }
 
         log.info("Solicitacao {} concluida (automatica={}), comissao={}",
@@ -264,11 +264,11 @@ public class SolicitacaoService {
 
         if (s.getStatus() != StatusSolicitacao.CONCLUIDA) {
             throw new RegraDeNegocioException("AVALIACAO_NAO_LIBERADA",
-                    "A avaliacao so e liberada apos a confirmacao da conclusao.");
+                    "A avaliação só é liberada após a confirmação da conclusão.");
         }
         if (avaliacoes.existsBySolicitacaoId(solicitacaoId)) {
             throw new RegraDeNegocioException("AVALIACAO_DUPLICADA",
-                    "Este servico ja foi avaliado.");
+                    "Este serviço já foi avaliado.");
         }
 
         Avaliacao avaliacao = avaliacoes.save(new Avaliacao(s, nota, comentario));
@@ -281,7 +281,7 @@ public class SolicitacaoService {
                 avaliacoes.mediaDoPrestador(p.getId()),
                 avaliacoes.quantidadeDoPrestador(p.getId()));
 
-        notificacoes.criar(p, "Voce recebeu uma nova avaliacao: " + nota + " estrelas.");
+        notificacoes.criar(p, "Você recebeu uma nova avaliação: " + nota + " estrelas.");
         return avaliacao;
     }
 
@@ -291,18 +291,18 @@ public class SolicitacaoService {
 
     private Solicitacao carregarDoCliente(Long id, Long clienteId) {
         Solicitacao s = solicitacoes.buscarComHistorico(id)
-                .orElseThrow(() -> new NaoEncontradoException("Solicitacao", id));
+                .orElseThrow(() -> new NaoEncontradoException("Solicitação", id));
         if (!s.getCliente().getId().equals(clienteId)) {
-            throw new NaoAutorizadoException("Esta acao e exclusiva do cliente dono da solicitacao.");
+            throw new NaoAutorizadoException("Esta ação é exclusiva do cliente dono da solicitação.");
         }
         return s;
     }
 
     private Solicitacao carregarDoPrestador(Long id, Long prestadorId) {
         Solicitacao s = solicitacoes.buscarComHistorico(id)
-                .orElseThrow(() -> new NaoEncontradoException("Solicitacao", id));
+                .orElseThrow(() -> new NaoEncontradoException("Solicitação", id));
         if (!s.getPrestador().getId().equals(prestadorId)) {
-            throw new NaoAutorizadoException("Esta acao e exclusiva do profissional destinatario.");
+            throw new NaoAutorizadoException("Esta ação é exclusiva do profissional destinatário.");
         }
         return s;
     }
@@ -311,7 +311,7 @@ public class SolicitacaoService {
         boolean parte = s.getCliente().getId().equals(usuarioId)
                 || s.getPrestador().getId().equals(usuarioId);
         if (!parte) {
-            throw new NaoAutorizadoException("Voce nao participa desta solicitacao.");
+            throw new NaoAutorizadoException("Você não participa desta solicitação.");
         }
     }
 }

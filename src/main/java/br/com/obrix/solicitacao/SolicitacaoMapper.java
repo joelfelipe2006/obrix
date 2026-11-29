@@ -106,10 +106,10 @@ public class SolicitacaoMapper {
             case SOLICITADA -> "Solicitada";
             case ACEITA -> "Aceita";
             case RECUSADA -> "Recusada";
-            case EM_EXECUCAO -> "Em execucao";
-            case AGUARDANDO_CONFIRMACAO -> "Aguardando confirmacao";
+            case EM_EXECUCAO -> "Em execução";
+            case AGUARDANDO_CONFIRMACAO -> "Aguardando confirmação";
             case CONTESTADA -> "Contestada";
-            case CONCLUIDA -> "Concluida";
+            case CONCLUIDA -> "Concluída";
             case CANCELADA -> "Cancelada";
         };
     }
