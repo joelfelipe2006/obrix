@@ -3,8 +3,14 @@ spring:
     url: ${OBRIX_DB_URL:jdbc:postgresql://localhost:5432/obrix}
     username: ${OBRIX_DB_USER:obrix}
     password: ${OBRIX_DB_PASSWORD:obrix}
+    # Pool pequeno: o plano gratuito do Neon aceita poucas conexoes.
+    hikari:
+      maximum-pool-size: 5
 
 server:
+  # O HTTPS termina no proxy da hospedagem. Os cabecalhos X-Forwarded-* dizem a
+  # aplicacao que a requisicao original era segura.
+  forward-headers-strategy: framework
   servlet:
     session:
       cookie:
