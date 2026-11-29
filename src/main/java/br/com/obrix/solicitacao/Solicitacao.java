@@ -225,7 +225,7 @@ public class Solicitacao {
         return false;
     }
 
-    private static String reais(BigDecimal valor) {
+    static String reais(BigDecimal valor) {
         var simbolos = java.text.DecimalFormatSymbols.getInstance(java.util.Locale.of("pt", "BR"));
         var formato = new java.text.DecimalFormat("#,##0.00", simbolos);
         return "R$ " + formato.format(valor.setScale(2, java.math.RoundingMode.HALF_UP));

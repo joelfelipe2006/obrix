@@ -105,7 +105,7 @@ public class SolicitacaoService {
                 descricao, dataDesejada, enderecoExecucao);
         solicitacoes.save(solicitacao);
 
-        notificacoes.criar(prestador, "Você recebeu uma nova solicitação de " + cliente.getNome() + ".");
+        notificar(prestador, solicitacao, "Você recebeu uma nova solicitação.");
         log.info("Solicitacao {} criada: cliente={} prestador={}",
                 solicitacao.getId(), clienteId, prestadorId);
         return solicitacao;
@@ -137,8 +137,8 @@ public class SolicitacaoService {
     public Solicitacao aceitar(Long id, Long prestadorId) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.aceitar();
-        notificacoes.criar(s.getCliente(),
-                s.getPrestador().getNome() + " aceitou a sua solicitação. Os contatos foram liberados.");
+        notificar(s.getCliente(), s,
+                "O profissional aceitou a sua solicitação. Os contatos foram liberados.");
         return s;
     }
 
@@ -146,7 +146,7 @@ public class SolicitacaoService {
     public Solicitacao recusar(Long id, Long prestadorId, String motivo) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.recusar(motivo);
-        notificacoes.criar(s.getCliente(), "Sua solicitação foi recusada. Motivo: " + motivo);
+        notificar(s.getCliente(), s, "Sua solicitação foi recusada. Motivo: " + motivo);
         return s;
     }
 
@@ -154,7 +154,7 @@ public class SolicitacaoService {
     public Solicitacao iniciarExecucao(Long id, Long prestadorId) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.iniciarExecucao();
-        notificacoes.criar(s.getCliente(), "O serviço foi iniciado.");
+        notificar(s.getCliente(), s, "O serviço foi iniciado.");
         return s;
     }
 
@@ -162,7 +162,7 @@ public class SolicitacaoService {
     public Solicitacao registrarConclusao(Long id, Long prestadorId, BigDecimal valorFinal) {
         Solicitacao s = carregarDoPrestador(id, prestadorId);
         s.registrarConclusao(valorFinal);
-        notificacoes.criar(s.getCliente(),
+        notificar(s.getCliente(), s,
                 "O profissional registrou a conclusão. Confirme ou conteste em até "
                         + prazoConfirmacaoDias + " dias.");
         return s;
@@ -182,9 +182,8 @@ public class SolicitacaoService {
         if (s.informarValorPago(valorPago)) {
             return concluir(s, false);
         }
-        notificacoes.criar(s.getPrestador(),
-                "O cliente informou um valor diferente do registrado. " + s.getMotivo()
-                        + ". Nenhuma cobrança foi gerada. Revise e registre a conclusão de novo.");
+        notificar(s.getPrestador(), s, s.getMotivo()
+                + " Nenhuma cobrança foi gerada. Revise e registre a conclusão de novo.");
         log.info("Solicitacao {} contestada por divergencia de valor.", s.getId());
         return s;
     }
@@ -193,9 +192,8 @@ public class SolicitacaoService {
     public Solicitacao contestar(Long id, Long clienteId, String motivo) {
         Solicitacao s = carregarDoCliente(id, clienteId);
         s.contestar(motivo);
-        notificacoes.criar(s.getPrestador(),
-                "O cliente contestou a conclusão. Motivo: " + motivo
-                        + ". Nenhuma cobrança foi gerada.");
+        notificar(s.getPrestador(), s,
+                "O cliente contestou a conclusão. Nenhuma cobrança foi gerada. Motivo: " + motivo);
         return s;
     }
 
@@ -208,7 +206,7 @@ public class SolicitacaoService {
         boolean ehCliente = s.getCliente().getId().equals(usuarioId);
         s.cancelar(motivo, ehCliente ? AutorTransicao.CLIENTE : AutorTransicao.PRESTADOR);
 
-        notificacoes.criar(ehCliente ? s.getPrestador() : s.getCliente(),
+        notificar(ehCliente ? s.getPrestador() : s.getCliente(), s,
                 "A solicitação foi cancelada. Motivo: " + motivo);
         return s;
     }
@@ -243,10 +241,11 @@ public class SolicitacaoService {
         // Lado inverso do 1:1: sem isto a resposta do proprio /confirmar sai sem a cobranca.
         s.vincularCobranca(cobranca);
 
-        notificacoes.criar(s.getPrestador(),
-                "Serviço confirmado. Comissão de " + cobranca.getValorComissao() + " registrada.");
+        notificar(s.getPrestador(), s,
+                "Serviço confirmado. Comissão de " + Solicitacao.reais(cobranca.getValorComissao())
+                        + " registrada.");
         if (!automatica) {
-            notificacoes.criar(s.getCliente(), "Serviço concluído. Você já pode avaliar o profissional.");
+            notificar(s.getCliente(), s, "Serviço concluído. Você já pode avaliar o profissional.");
         }
 
         log.info("Solicitacao {} concluida (automatica={}), comissao={}",
@@ -281,8 +280,17 @@ public class SolicitacaoService {
                 avaliacoes.mediaDoPrestador(p.getId()),
                 avaliacoes.quantidadeDoPrestador(p.getId()));
 
-        notificacoes.criar(p, "Você recebeu uma nova avaliação: " + nota + " estrelas.");
+        notificar(p, s, "Você recebeu uma nova avaliação: " + nota + (nota == 1 ? " estrela." : " estrelas."));
         return avaliacao;
+    }
+
+    /**
+     * A categoria no inicio diz de qual servico se trata. O nome da outra parte
+     * fica de fora de proposito: o texto e gravado e continuaria identificando
+     * a pessoa depois que a conta dela fosse anonimizada.
+     */
+    private void notificar(Usuario destinatario, Solicitacao s, String texto) {
+        notificacoes.criar(destinatario, s.getCategoria().getNome() + ": " + texto);
     }
 
     // ------------------------------------------------------------------
