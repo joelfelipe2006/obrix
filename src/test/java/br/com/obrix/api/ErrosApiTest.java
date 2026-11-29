@@ -162,7 +162,7 @@ class ErrosApiTest extends ApiTestBase {
         @DisplayName("solicitacao sem descricao: 400 com o campo listado")
         void semDescricao() throws Exception {
             Partes p = new Partes();
-            var corpo = corpoSolicitacao(p.prestadorId, categoria("Eletrica"), regiao("Setor Sul"));
+            var corpo = corpoSolicitacao(p.prestadorId, categoria("Elétrica"), regiao("Setor Sul"));
             corpo.put("descricao", "");
             mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -176,7 +176,7 @@ class ErrosApiTest extends ApiTestBase {
         @DisplayName("solicitacao com CEP vazio (o campo nao e obrigatorio na tela): 400 com o campo listado")
         void cepVazio() throws Exception {
             Partes p = new Partes();
-            var corpo = corpoSolicitacao(p.prestadorId, categoria("Eletrica"), regiao("Setor Sul"));
+            var corpo = corpoSolicitacao(p.prestadorId, categoria("Elétrica"), regiao("Setor Sul"));
             var endereco = endereco();
             endereco.put("cep", "");
             corpo.put("enderecoExecucao", endereco);
@@ -237,7 +237,7 @@ class ErrosApiTest extends ApiTestBase {
         @DisplayName("data em formato brasileiro: 400 DADOS_INVALIDOS, nao erro interno")
         void dataFormatoErrado() throws Exception {
             Partes p = new Partes();
-            var corpo = corpoSolicitacao(p.prestadorId, categoria("Eletrica"), regiao("Setor Sul"));
+            var corpo = corpoSolicitacao(p.prestadorId, categoria("Elétrica"), regiao("Setor Sul"));
             corpo.put("dataDesejada", "25/12/2030");
             mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)

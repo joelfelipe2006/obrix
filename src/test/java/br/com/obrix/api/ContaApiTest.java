@@ -52,7 +52,7 @@ class ContaApiTest extends ApiTestBase {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.perfil").value("PRESTADOR"))
                     .andExpect(jsonPath("$.cpfMascarado", startsWith("***.***.***-")))
-                    .andExpect(jsonPath("$.categoriaIds", hasItem(categoria("Eletrica").intValue())))
+                    .andExpect(jsonPath("$.categoriaIds", hasItem(categoria("Elétrica").intValue())))
                     .andExpect(jsonPath("$.regiaoIds", hasItem(regiao("Setor Sul").intValue())));
         }
 
@@ -185,13 +185,13 @@ class ContaApiTest extends ApiTestBase {
             mvc.perform(post("/api/v1/conta/desativar").session(p.prestador))
                     .andExpect(status().isNoContent());
 
-            mvc.perform(get("/api/v1/prestadores/busca").param("categoriaId", categoria("Eletrica").toString()))
+            mvc.perform(get("/api/v1/prestadores/busca").param("categoriaId", categoria("Elétrica").toString()))
                     .andExpect(jsonPath("$.itens[*].id", not(hasItem(p.prestadorId.intValue()))));
 
             mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(corpoSolicitacao(
-                                    p.prestadorId, categoria("Eletrica"), regiao("Setor Sul")))))
+                                    p.prestadorId, categoria("Elétrica"), regiao("Setor Sul")))))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(erroPadrao("PRESTADOR_INDISPONIVEL"));
         }
