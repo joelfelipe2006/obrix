@@ -188,9 +188,9 @@ img, svg { max-width: 100%; }
   min-height: 44px;
 }
 .campo textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
-.campo input:focus, .campo select:focus, .campo textarea:focus {
-  border-color: var(--verde); outline: 2px solid var(--verde-claro); outline-offset: 0;
-}
+/* So a borda muda aqui: o contorno de foco vem do :focus-visible (secao 2).
+   Redefinir outline nesta regra esconderia o foco de quem usa teclado. */
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--verde); }
 .campo .ajuda { font-size: 13px; color: var(--texto-3); }
 .campo .erro { font-size: 13px; color: var(--erro); font-weight: 500; }
 .campo.invalido input, .campo.invalido select, .campo.invalido textarea { border-color: var(--erro); }
