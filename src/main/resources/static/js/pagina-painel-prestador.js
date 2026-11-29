@@ -203,7 +203,7 @@
         'Nenhuma linha deste extrato nasce de um contato recebido: toda cobranca ' +
         'corresponde a um servico confirmado pelo cliente.' +
       '</div>' +
-      '<div class="tabela-envolvente"><table class="extrato">' +
+      '<div class="tabela-envolvente" role="region" aria-label="Extrato de comissoes" tabindex="0"><table class="extrato">' +
         '<thead><tr>' +
           '<th>Servico de origem</th><th>Cliente</th><th>Data</th>' +
           '<th style="text-align:right">Valor do servico</th>' +
