@@ -234,6 +234,7 @@
     calcularComissao: calcularComissao,
     mesmoValor: mesmoValor,
     motivoDivergencia: motivoDivergencia,
+    reais: reais,
 
     /** Devolve uma pagina: { itens, pagina, tamanho, total, temMais }. */
     buscarPrestadores: function (filtro) {
@@ -298,6 +299,33 @@
         });
       }
       return requisitar('/solicitacoes/extrato' + parametroPagina(pagina));
+    },
+
+    /**
+     * Avisos de quem esta logado. Devolve uma pagina: { itens, ... }.
+     * @param {number} [pagina] comeca em 0
+     */
+    notificacoes: function (pagina) {
+      if (emDemonstracao()) {
+        return demo(function () { return paginaUnica(pagina ? [] : global.ObrixDemo.notificacoes()); });
+      }
+      return requisitar('/notificacoes' + parametroPagina(pagina));
+    },
+
+    /** Devolve { total }. */
+    totalNaoLidas: function () {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.totalNaoLidas(); });
+      return requisitar('/notificacoes/nao-lidas/total');
+    },
+
+    marcarNotificacaoLida: function (id) {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.marcarNotificacaoLida(id); });
+      return requisitar('/notificacoes/' + encodeURIComponent(id) + '/lida', { method: 'POST' });
+    },
+
+    marcarTodasLidas: function () {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.marcarTodasLidas(); });
+      return requisitar('/notificacoes/todas-lidas', { method: 'POST' });
     },
 
     conta: function () {

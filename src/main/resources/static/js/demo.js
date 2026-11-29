@@ -11,7 +11,8 @@
 (function (global) {
   'use strict';
 
-  var CHAVE = 'obrix.demo.v1';
+  // v2: textos acentuados e notificacoes. Estados salvos antes sao descartados.
+  var CHAVE = 'obrix.demo.v2';
   // Mesmos padroes do servidor: obrix.comissao.percentual e obrix.confirmacao.prazo-dias.
   var PERCENTUAL_COMISSAO = 10;
   var PRAZO_CONFIRMACAO_DIAS = 7;
@@ -31,6 +32,44 @@
     EM_EXECUCAO: 'Em execução', AGUARDANDO_CONFIRMACAO: 'Aguardando confirmação',
     CONTESTADA: 'Contestada', CONCLUIDA: 'Concluída', CANCELADA: 'Cancelada'
   };
+
+  /* Mesmos avisos do SolicitacaoService: sem o nome da outra parte. */
+  var AVISOS = {
+    criar: 'Você recebeu uma nova solicitação.',
+    aceitar: 'O profissional aceitou a sua solicitação. Os contatos foram liberados.',
+    iniciar: 'O serviço foi iniciado.',
+    concluir: 'O profissional registrou a conclusão. Confirme ou conteste em até ' +
+              PRAZO_CONFIRMACAO_DIAS + ' dias.',
+    concluido: 'Serviço concluído. Você já pode avaliar o profissional.',
+    recusar: function (motivo) { return 'Sua solicitação foi recusada. Motivo: ' + motivo; },
+    cancelar: function (motivo) { return 'A solicitação foi cancelada. Motivo: ' + motivo; },
+    contestar: function (motivo) {
+      return 'O cliente contestou a conclusão. Nenhuma cobrança foi gerada. Motivo: ' + motivo;
+    },
+    divergencia: function (motivo) {
+      return motivo + ' Nenhuma cobrança foi gerada. Revise e registre a conclusão de novo.';
+    },
+    comissao: function (valor) {
+      return 'Serviço confirmado. Comissão de ' + global.Api.reais(valor) + ' registrada.';
+    },
+    avaliar: function (nota) {
+      return 'Você recebeu uma nova avaliação: ' + nota + (nota === 1 ? ' estrela.' : ' estrelas.');
+    }
+  };
+  var TAMANHO_MAXIMO_AVISO = 300;
+
+  /* Recebe o estado, em vez de usar ler(), porque tambem roda ao montar o estado inicial. */
+  function notificar(estado, usuarioId, s, texto) {
+    var nomeCategoria = estado.categorias.filter(function (c) { return c.id === s.categoriaId; })[0].nome;
+    var mensagem = nomeCategoria + ': ' + texto;
+    if (mensagem.length > TAMANHO_MAXIMO_AVISO) {
+      mensagem = mensagem.slice(0, TAMANHO_MAXIMO_AVISO - 1) + '…';
+    }
+    estado.notificacoes.push({
+      id: proximoId(estado.notificacoes), usuarioId: usuarioId,
+      mensagem: mensagem, dataHora: dataHora(new Date()), lida: false
+    });
+  }
 
   /* ---------------------------------------------------------------- estado */
 
@@ -170,14 +209,20 @@
                       dataHora: dataHora(hoje(-1)), motivo: null, autor: 'CLIENTE' }]
       };
       estado.solicitacoes.push(s);
+      notificar(estado, s.prestadorId, s, AVISOS.criar);
       return s;
     }
+
+    var AVISOS_AO_CLIENTE = {
+      ACEITA: AVISOS.aceitar, EM_EXECUCAO: AVISOS.iniciar, AGUARDANDO_CONFIRMACAO: AVISOS.concluir
+    };
 
     function mover(s, novo, motivo, autor) {
       s.historico.push({ statusAnterior: s.status, statusNovo: novo,
                          dataHora: dataHora(new Date()), motivo: motivo || null, autor: autor });
       s.status = novo;
       s.motivo = motivo || null;
+      if (AVISOS_AO_CLIENTE[novo]) notificar(estado, s.clienteId, s, AVISOS_AO_CLIENTE[novo]);
     }
 
     // 1. Aguardando confirmacao — o caso dos mockups: R$ 280,00.
@@ -203,6 +248,9 @@
     tomadas.valorConfirmadoCliente = 150;
     mover(tomadas, 'CONCLUIDA', null, 'CLIENTE');
     estado.cobrancas.push(criarCobranca(estado, tomadas));
+    notificar(estado, tomadas.prestadorId, tomadas, AVISOS.comissao(estado.cobrancas[0].valorComissao));
+    notificar(estado, tomadas.clienteId, tomadas, AVISOS.concluido);
+    notificar(estado, tomadas.prestadorId, tomadas, AVISOS.avaliar(5));
     estado.avaliacoes.push({ id: 1, solicitacaoId: tomadas.id, nota: 5,
       comentario: 'Pontual, explicou tudo e deixou limpo.', dataHora: dataHora(hoje(-8)) });
 
@@ -217,6 +265,7 @@
     torneira.dataRegistroConclusao = dataHora(hoje(-2));
     mover(torneira, 'AGUARDANDO_CONFIRMACAO', null, 'PRESTADOR');
     mover(torneira, 'CONTESTADA', 'A torneira voltou a pingar no dia seguinte.', 'CLIENTE');
+    notificar(estado, torneira.prestadorId, torneira, AVISOS.contestar(torneira.motivo));
   }
 
   function criarCobranca(estado, s) {
@@ -549,6 +598,7 @@
                       dataHora: dataHora(new Date()), motivo: null, autor: 'CLIENTE' }]
       };
       e.solicitacoes.push(s);
+      notificar(e, s.prestadorId, s, AVISOS.criar);
       salvar();
       return paraResposta(s, sessao.id);
     },
@@ -587,17 +637,20 @@
         case 'aceitar':
           exigirPrestador(ehPrestador);
           mover(s, 'ACEITA', null, 'PRESTADOR');
+          notificar(e, s.clienteId, s, AVISOS.aceitar);
           break;
 
         case 'recusar':
           exigirPrestador(ehPrestador);
           exigirMotivo(corpo.motivo);
           mover(s, 'RECUSADA', corpo.motivo, 'PRESTADOR');
+          notificar(e, s.clienteId, s, AVISOS.recusar(corpo.motivo));
           break;
 
         case 'iniciar':
           exigirPrestador(ehPrestador);
           mover(s, 'EM_EXECUCAO', null, 'PRESTADOR');
+          notificar(e, s.clienteId, s, AVISOS.iniciar);
           break;
 
         case 'concluir':
@@ -608,6 +661,7 @@
           s.valorFinal = Number(corpo.valorFinal);
           s.dataRegistroConclusao = dataHora(new Date());
           mover(s, 'AGUARDANDO_CONFIRMACAO', null, 'PRESTADOR');
+          notificar(e, s.clienteId, s, AVISOS.concluir);
           break;
 
         // O unico ponto que cria cobranca — e so quando o valor pago bate.
@@ -624,12 +678,15 @@
           }
           if (!global.Api.mesmoValor(corpo.valorPago, s.valorFinal)) {
             mover(s, 'CONTESTADA', global.Api.motivoDivergencia(corpo.valorPago), 'CLIENTE');
+            notificar(e, s.prestadorId, s, AVISOS.divergencia(s.motivo));
             break;
           }
           s.valorConfirmadoCliente = Number(corpo.valorPago);
           mover(s, 'CONCLUIDA', null, 'CLIENTE');
           if (!e.cobrancas.some(function (c) { return c.solicitacaoId === s.id; })) {
             e.cobrancas.push(criarCobranca(e, s));
+            notificar(e, s.prestadorId, s, AVISOS.comissao(e.cobrancas[e.cobrancas.length - 1].valorComissao));
+            notificar(e, s.clienteId, s, AVISOS.concluido);
           }
           break;
 
@@ -637,6 +694,7 @@
           exigirCliente(ehCliente);
           exigirMotivo(corpo.motivo);
           mover(s, 'CONTESTADA', corpo.motivo, 'CLIENTE');
+          notificar(e, s.prestadorId, s, AVISOS.contestar(corpo.motivo));
           break;
 
         case 'cancelar':
@@ -646,6 +704,7 @@
           }
           exigirMotivo(corpo.motivo);
           mover(s, 'CANCELADA', corpo.motivo, ehCliente ? 'CLIENTE' : 'PRESTADOR');
+          notificar(e, ehCliente ? s.prestadorId : s.clienteId, s, AVISOS.cancelar(corpo.motivo));
           break;
 
         case 'avaliar':
@@ -663,6 +722,7 @@
           e.avaliacoes.push({ id: proximoId(e.avaliacoes), solicitacaoId: s.id,
                               nota: Number(corpo.nota), comentario: corpo.comentario || '',
                               dataHora: dataHora(new Date()) });
+          notificar(e, s.prestadorId, s, AVISOS.avaliar(Number(corpo.nota)));
           break;
 
         default:
@@ -699,6 +759,34 @@
         totalComissao: itens.reduce(function (t, i) { return t + i.valorComissao; }, 0),
         totalServicos: itens.reduce(function (t, i) { return t + i.valorServico; }, 0)
       };
+    },
+
+    notificacoes: function () {
+      return minhasNotificacoes().reverse().map(function (n) {
+        return { id: n.id, mensagem: n.mensagem, dataHora: n.dataHora, lida: n.lida };
+      });
+    },
+
+    totalNaoLidas: function () {
+      return { total: minhasNotificacoes().filter(function (n) { return !n.lida; }).length };
+    },
+
+    marcarNotificacaoLida: function (id) {
+      var sessao = exigirSessao();
+      var n = ler().notificacoes.filter(function (x) { return x.id === Number(id); })[0];
+      if (!n) throw erro('NAO_ENCONTRADO', 'Registro não encontrado: Notificação ' + id + '.');
+      if (n.usuarioId !== sessao.id) {
+        throw erro('NAO_AUTORIZADO', 'Esta notificação é de outra pessoa.');
+      }
+      n.lida = true;
+      salvar();
+      return null;
+    },
+
+    marcarTodasLidas: function () {
+      minhasNotificacoes().forEach(function (n) { n.lida = true; });
+      salvar();
+      return null;
     },
 
     conta: function () {
@@ -742,6 +830,12 @@
       guardar(memoria);
     }
   };
+
+  /* Da mais antiga para a mais nova, so as de quem esta logado. */
+  function minhasNotificacoes() {
+    var sessao = exigirSessao();
+    return ler().notificacoes.filter(function (n) { return n.usuarioId === sessao.id; });
+  }
 
   function exigirCliente(ok) {
     if (!ok) throw erro('NAO_AUTORIZADO', 'Esta ação é exclusiva do cliente dono da solicitação.');

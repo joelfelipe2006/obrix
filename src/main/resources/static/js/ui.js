@@ -338,6 +338,7 @@
         '<a class="topo-link" href="index.html">Buscar profissional</a>' +
         '<a class="topo-link" href="' + painel + '">Meu painel</a>' +
         '<a class="topo-link" href="minha-conta.html">Minha conta</a>' +
+        HTML_NOTIFICACOES +
         '<span class="avatar" title="' + UI.escapar(sessao.nome) + '">' +
           UI.escapar(UI.iniciais(sessao.nome)) + '</span>' +
         '<button type="button" class="btn-texto" data-sair>Sair</button>';
@@ -362,7 +363,152 @@
         global.Api.sair().then(function () { global.location.href = 'index.html'; });
       });
     }
+    if (sessao) ligarNotificacoes(topo);
   };
+
+  /* --------------------------------------------------------- notificacoes */
+
+  var HTML_NOTIFICACOES =
+    '<div class="sino-area">' +
+      '<button type="button" class="sino" data-sino aria-label="Notificações" ' +
+        'aria-expanded="false" aria-controls="painel-notificacoes">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>' +
+        '<path d="M10.5 20a1.8 1.8 0 0 0 3 0"></path></svg>' +
+        '<span class="sino-contador" aria-hidden="true" hidden></span>' +
+      '</button>' +
+      '<div class="painel-notificacoes" id="painel-notificacoes" role="region" ' +
+        'aria-labelledby="titulo-notificacoes" tabindex="0" hidden>' +
+        '<div class="painel-notificacoes-topo">' +
+          '<strong id="titulo-notificacoes">Notificações</strong>' +
+          '<button type="button" class="btn-texto" data-todas-lidas hidden>Marcar todas como lidas</button>' +
+        '</div>' +
+        '<div data-lista-notificacoes></div>' +
+      '</div>' +
+    '</div>';
+
+  /**
+   * Atualiza o numero do sino. Chamado ao abrir a pagina, ao voltar para ela e
+   * depois de cada acao. Nao ha consulta periodica de proposito: ela renovaria
+   * a sessao sozinha, e a expiracao por inatividade deixaria de funcionar.
+   */
+  UI.atualizarSino = function () {
+    var sino = document.querySelector('[data-sino]');
+    if (!sino) return Promise.resolve();
+    return global.Api.totalNaoLidas().then(function (r) {
+      var contador = sino.querySelector('.sino-contador');
+      contador.textContent = r.total > 99 ? '99+' : String(r.total);
+      contador.hidden = r.total === 0;
+      sino.setAttribute('aria-label', 'Notificações' +
+        (r.total ? ': ' + r.total + (r.total === 1 ? ' não lida' : ' não lidas') : ''));
+    }).catch(function () {
+      // O sino e acessorio: se o total falhar, a pagina segue sem incomodar. Ao
+      // abrir o painel, a falha aparece la.
+    });
+  };
+
+  function ligarNotificacoes(topo) {
+    var area = topo.querySelector('.sino-area');
+    var sino = area.querySelector('[data-sino]');
+    var painel = area.querySelector('.painel-notificacoes');
+    var lista = area.querySelector('[data-lista-notificacoes]');
+    var botaoTodas = area.querySelector('[data-todas-lidas]');
+    var itens = [], paginaAtual = 0, temMais = false;
+
+    function abrir() {
+      painel.hidden = false;
+      sino.setAttribute('aria-expanded', 'true');
+      painel.focus();
+      lista.innerHTML = '<p class="notificacoes-vazio">Carregando...</p>';
+      carregar(0).catch(function (e) {
+        lista.innerHTML = '<p class="notificacoes-vazio">' + UI.escapar(UI.mensagemDeErro(e)) + '</p>';
+      });
+      UI.atualizarSino();
+    }
+
+    function fechar() {
+      painel.hidden = true;
+      sino.setAttribute('aria-expanded', 'false');
+    }
+
+    function carregar(pagina) {
+      return global.Api.notificacoes(pagina).then(function (r) {
+        itens = pagina ? itens.concat(r.itens) : r.itens;
+        paginaAtual = pagina;
+        temMais = r.temMais;
+        desenhar();
+      });
+    }
+
+    function desenhar() {
+      UI.segurarFoco(painel);
+      botaoTodas.hidden = !itens.some(function (n) { return !n.lida; });
+      lista.innerHTML = itens.length
+        ? '<ul class="notificacoes">' + itens.map(item).join('') + '</ul>' + UI.botaoCarregarMais(temMais)
+        : '<p class="notificacoes-vazio">Você ainda não tem notificações.</p>';
+    }
+
+    function item(n) {
+      return '<li class="notificacao' + (n.lida ? '' : ' nao-lida') + '">' +
+          '<p>' + UI.escapar(n.mensagem) + '</p>' +
+          '<p class="meta">' + (n.lida ? '' : '<strong>Não lida</strong> &middot; ') +
+            UI.escapar(n.dataHora) + '</p>' +
+          (n.lida ? '' :
+            '<button type="button" class="btn-texto" data-lida="' + n.id + '" ' +
+              'aria-label="Marcar como lida: ' + UI.escapar(n.mensagem) + '">Marcar como lida</button>') +
+        '</li>';
+    }
+
+    /** So muda a tela depois que o servidor confirma. */
+    function marcar(pedido, quais) {
+      pedido.then(function () {
+        itens.filter(quais).forEach(function (n) { n.lida = true; });
+        desenhar();
+        return UI.atualizarSino();
+      }).catch(UI.erro);
+    }
+
+    sino.addEventListener('click', function () {
+      if (painel.hidden) abrir(); else fechar();
+    });
+
+    painel.addEventListener('click', function (ev) {
+      var mais = ev.target.closest('[data-carregar-mais]');
+      if (mais) {
+        UI.ocupado(mais, true, 'Carregando...');
+        carregar(paginaAtual + 1).catch(function (e) { UI.ocupado(mais, false); UI.erro(e); });
+        return;
+      }
+      if (ev.target.closest('[data-todas-lidas]')) {
+        marcar(global.Api.marcarTodasLidas(), function () { return true; });
+        return;
+      }
+      var botao = ev.target.closest('[data-lida]');
+      if (botao) {
+        var id = Number(botao.dataset.lida);
+        marcar(global.Api.marcarNotificacaoLida(id), function (n) { return n.id === id; });
+      }
+    });
+
+    area.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || painel.hidden) return;
+      fechar();
+      sino.focus();
+    });
+
+    // Sair do painel, com clique ou com Tab, fecha: aberto, ele cobriria a pagina.
+    function fecharSeSaiu(ev) {
+      if (!painel.hidden && !area.contains(ev.target)) fechar();
+    }
+    document.addEventListener('click', fecharSeSaiu);
+    document.addEventListener('focusin', fecharSeSaiu);
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) UI.atualizarSino();
+    });
+    UI.atualizarSino();
+  }
 
   /**
    * Faixa que explica de onde vem o dado nesta execucao.

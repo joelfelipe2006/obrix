@@ -362,6 +362,7 @@
   /** Depois do sucesso: avisa e traz a lista atualizada. */
   function concluirAcao(mensagem) {
     UI.toast(mensagem, 'ok');
+    UI.atualizarSino();
     carregar().catch(UI.erro);
   }
 })();

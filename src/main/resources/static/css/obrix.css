@@ -140,12 +140,43 @@ img, svg { max-width: 100%; }
 .topo-link { color: var(--texto-2); text-decoration: none; font-size: 15px; font-weight: 500; }
 .topo-link:hover { color: var(--verde); }
 
-.sino { position: relative; display: inline-flex; }
+.sino-area { position: relative; display: inline-flex; }
+.sino {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; padding: 0; background: none; border: none;
+  color: var(--texto-2); cursor: pointer;
+}
+.sino:hover { color: var(--verde); }
 .sino-contador {
-  position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px;
+  position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px;
   border-radius: var(--raio-pill); background: var(--erro); color: #fff;
   font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px;
 }
+
+.sino-contador[hidden], .painel-notificacoes[hidden], [data-todas-lidas][hidden] { display: none; }
+
+.painel-notificacoes {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  width: 360px; max-height: 70vh; overflow-y: auto;
+  background: var(--superficie); border: 1px solid var(--borda-campo);
+  border-radius: var(--raio); box-shadow: var(--sombra-forte);
+}
+.painel-notificacoes-topo {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--e2); padding: var(--e3) var(--e4); border-bottom: 1px solid var(--linha);
+}
+.painel-notificacoes .btn-texto { padding: 6px 0; font-size: 13.5px; color: var(--verde); text-decoration: underline; }
+.painel-notificacoes .carregar-mais { margin: var(--e3); }
+.notificacoes { list-style: none; margin: 0; padding: 0; }
+.notificacao {
+  padding: var(--e3) var(--e4); font-size: 14.5px; overflow-wrap: anywhere;
+  border-left: 4px solid transparent;
+}
+.notificacao + .notificacao { border-top: 1px solid var(--linha); }
+/* Alem da faixa, a nao lida traz o texto "Nao lida": nunca so a cor. */
+.notificacao.nao-lida { border-left-color: var(--verde); background: var(--fundo); }
+.notificacao .meta { font-size: 13px; color: var(--texto-2); margin-top: 2px; }
+.notificacoes-vazio { padding: var(--e4); color: var(--texto-2); font-size: 14.5px; }
 
 .avatar {
   width: 32px; height: 32px; border-radius: var(--raio-pill);
@@ -160,6 +191,11 @@ img, svg { max-width: 100%; }
 @media (max-width: 640px), (max-height: 480px) {
   html { scroll-padding-top: 0; }
   .topo { position: relative; }
+}
+/* No celular o painel ocupa a largura da tela, abaixo do cabecalho. */
+@media (max-width: 640px) {
+  .sino-area { position: static; }
+  .painel-notificacoes { top: 100%; left: var(--e4); right: var(--e4); width: auto; }
 }
 @media (max-width: 640px) {
   .topo-interno { padding-block: var(--e2); gap: var(--e2); }
