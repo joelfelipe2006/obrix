@@ -359,10 +359,18 @@
     return s;
   }
 
+  /* Mesmo texto da TransicaoInvalidaException do back-end. */
+  function transicaoInvalida(de, para) {
+    return erro('TRANSICAO_INVALIDA',
+      (de === para
+        ? 'Este serviço já está como "' + ROTULOS[de] + '".'
+        : 'Este serviço está como "' + ROTULOS[de] + '" e não pode passar para "' + ROTULOS[para] + '".') +
+      ' Atualize a página para ver as ações disponíveis.');
+  }
+
   function mover(s, novo, motivo, autor) {
     if ((TRANSICOES[s.status] || []).indexOf(novo) === -1) {
-      throw erro('TRANSICAO_INVALIDA',
-                 'Não é possível passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS[novo] + '.');
+      throw transicaoInvalida(s.status, novo);
     }
     s.historico.push({ statusAnterior: s.status, statusNovo: novo,
                        dataHora: dataHora(new Date()), motivo: motivo || null, autor: autor });
@@ -612,8 +620,7 @@
             throw erro('DADOS_INVALIDOS', 'O valor deve ser maior que zero.');
           }
           if (s.status !== 'AGUARDANDO_CONFIRMACAO') {
-            throw erro('TRANSICAO_INVALIDA',
-                       'Não é possível passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS.CONCLUIDA + '.');
+            throw transicaoInvalida(s.status, 'CONCLUIDA');
           }
           if (!global.Api.mesmoValor(corpo.valorPago, s.valorFinal)) {
             mover(s, 'CONTESTADA', global.Api.motivoDivergencia(corpo.valorPago), 'CLIENTE');

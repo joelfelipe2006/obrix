@@ -128,7 +128,7 @@ class ErrosApiTest extends ApiTestBase {
             acao(p.cliente, id, "confirmar", Map.of("valorPago", new BigDecimal("100.00")))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(erroPadrao("TRANSICAO_INVALIDA"))
-                    .andExpect(jsonPath("$.mensagem", containsString("SOLICITADA")));
+                    .andExpect(jsonPath("$.mensagem", containsString("Solicitada")));
         }
 
         @Test
