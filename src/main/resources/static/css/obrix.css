@@ -85,6 +85,16 @@ img, svg { max-width: 100%; }
   border-radius: var(--raio-sm);
 }
 
+/* Protecao para animacoes futuras: hoje so ha transicoes curtas de cor. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--e4); }
 .visualmente-oculto {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
