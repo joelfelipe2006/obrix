@@ -25,7 +25,7 @@
   --linha-forte: #c3ccd8;
   --texto:       #16233f;
   --texto-2:     #51607a;
-  --texto-3:     #7a8699;
+  --texto-3:     #5f6b7f; /* 5,38:1 sobre branco e 5,06:1 sobre o fundo */
 
   /* Semanticas dos status */
   --alerta:       #b45309;
