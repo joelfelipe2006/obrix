@@ -60,7 +60,7 @@
 
     // Todos os erros de uma vez, cada um junto do seu campo.
     var erros = UI.obrigatoriosVazios(form, { aceiteTermos: 'É preciso aceitar os termos de uso.' });
-    if (d.senha && (String(d.senha).length < 8 || !/[A-Za-z]/.test(d.senha) || !/\d/.test(d.senha))) {
+    if (d.senha && UI.senhaFraca(d.senha)) {
       erros.push({ campo: 'senha', mensagem: 'Use ao menos 8 caracteres, com letras e números.' });
     }
     if (perfil === 'prestador') {

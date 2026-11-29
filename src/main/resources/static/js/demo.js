@@ -825,6 +825,14 @@
       return Demo.conta();
     },
 
+    alterarSenha: function (senhaAtual, novaSenha) {
+      var u = usuario(exigirSessao().id);
+      if (u.senha !== senhaAtual) throw erro('SENHA_INCORRETA', 'A senha atual não confere.');
+      u.senha = novaSenha;
+      salvar();
+      return null;
+    },
+
     reiniciar: function () {
       memoria = criarEstadoInicial();
       guardar(memoria);

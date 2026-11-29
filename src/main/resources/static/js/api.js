@@ -338,6 +338,15 @@
       return requisitar('/conta', { method: 'PUT', corpo: dados });
     },
 
+    /** Codigo SENHA_INCORRETA quando a senha atual nao confere. */
+    alterarSenha: function (senhaAtual, novaSenha) {
+      if (emDemonstracao()) {
+        return demo(function () { return global.ObrixDemo.alterarSenha(senhaAtual, novaSenha); });
+      }
+      return requisitar('/conta/senha',
+                        { method: 'POST', corpo: { senhaAtual: senhaAtual, novaSenha: novaSenha } });
+    },
+
     /** O back-end encerra a sessao ao desativar; entrar de novo reativa a conta. */
     desativarConta: function () {
       if (emDemonstracao()) return demo(function () { return global.ObrixDemo.sair(); });

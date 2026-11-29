@@ -749,6 +749,11 @@
     return erros.length > 0;
   };
 
+  /** Mesma exigencia do cadastro no back-end: 8 caracteres, com letras e numeros. */
+  UI.senhaFraca = function (senha) {
+    return String(senha).length < 8 || !/[A-Za-z]/.test(senha) || !/\d/.test(senha);
+  };
+
   UI.ocupado = function (botao, ocupado, textoOcupado) {
     if (!botao) return;
     if (ocupado) {

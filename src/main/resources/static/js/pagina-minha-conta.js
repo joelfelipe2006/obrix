@@ -16,6 +16,7 @@
     catalogo = r[1];
     preencher();
     form.addEventListener('submit', salvar);
+    document.getElementById('form-senha').addEventListener('submit', alterarSenha);
     ligarPrivacidade();
   }).catch(UI.erro);
 
@@ -75,6 +76,40 @@
         UI.toast('Dados atualizados.', 'ok');
       })
       .catch(function (e) { UI.ocupado(botao, false); UI.erro(e); });
+  }
+
+  function alterarSenha(evento) {
+    evento.preventDefault();
+    var formSenha = document.getElementById('form-senha');
+    var botao = formSenha.querySelector('button[type="submit"]');
+    var atual = document.getElementById('senhaAtual').value;
+    var nova = document.getElementById('novaSenha').value;
+    var repetida = document.getElementById('repetirSenha').value;
+
+    var erros = UI.obrigatoriosVazios(formSenha);
+    if (nova && UI.senhaFraca(nova)) {
+      erros.push({ campo: 'novaSenha', mensagem: 'Use ao menos 8 caracteres, com letras e números.' });
+    }
+    if (repetida && repetida !== nova) {
+      erros.push({ campo: 'repetirSenha', mensagem: 'As duas senhas novas precisam ser iguais.' });
+    }
+    if (UI.mostrarErros(formSenha, erros)) return;
+
+    UI.ocupado(botao, true, 'Alterando...');
+    Api.alterarSenha(atual, nova)
+      .then(function () {
+        UI.ocupado(botao, false);
+        formSenha.reset();
+        UI.toast('Senha alterada.', 'ok');
+      })
+      .catch(function (e) {
+        UI.ocupado(botao, false);
+        if (e.codigo === 'SENHA_INCORRETA') {
+          UI.mostrarErros(formSenha, [{ campo: 'senhaAtual', mensagem: e.mensagem }]);
+        } else {
+          UI.erro(e);
+        }
+      });
   }
 
   function ligarPrivacidade() {

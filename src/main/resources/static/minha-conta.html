@@ -63,6 +63,27 @@
       <button type="submit" class="btn btn-primario" style="margin-top:16px">Salvar alterações</button>
     </form>
 
+    <div>
+    <form class="cartao" id="form-senha" novalidate>
+      <h2>Alterar senha</h2>
+      <p class="nota-obrigatorios">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
+      <div class="campo">
+        <label for="senhaAtual">Senha atual <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password" required aria-required="true">
+      </div>
+      <div class="campo">
+        <label for="novaSenha">Nova senha <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="password" id="novaSenha" name="novaSenha" autocomplete="new-password" required aria-required="true"
+          aria-describedby="ajuda-nova-senha">
+        <span class="ajuda" id="ajuda-nova-senha">Mínimo de 8 caracteres, com letras e números.</span>
+      </div>
+      <div class="campo">
+        <label for="repetirSenha">Repita a nova senha <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="password" id="repetirSenha" name="repetirSenha" autocomplete="new-password" required aria-required="true">
+      </div>
+      <button type="submit" class="btn btn-primario">Alterar senha</button>
+    </form>
+
     <section class="cartao privacidade">
       <h2>Privacidade e dados pessoais</h2>
       <p class="painel-apoio" style="margin-top:8px">
@@ -79,6 +100,7 @@
       <p class="explica">Os dados pessoais são anonimizados em até 30 dias.
         O histórico dos serviços permanece, sem identificar você.</p>
     </section>
+    </div>
   </div>
 </main>
 
