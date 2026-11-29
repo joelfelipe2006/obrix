@@ -114,24 +114,24 @@ Resultados medidos em 28/11/2026:
 
 | Suíte | Casos | Aprovados | Cobertura de linhas |
 |---|---|---|---|
-| Back-end (JUnit 5, `mvn clean test`) | 159 | 159 | 88,3% (864/979) |
-| Front-end (`node --test`) | 74 | 74 | não medida¹ |
-| **Total** | **233** | **233** | — |
+| Back-end (JUnit 5, `mvn clean test`) | 173 | 173 | 89,4% (893/999) |
+| Front-end (`node --test`) | 142 | 142 | não medida¹ |
+| **Total** | **315** | **315** | — |
 
 Cobertura do back-end por pacote (`br.com.obrix.*`):
 
 | Pacote | Instruções | Linhas | Ramos |
 |---|---|---|---|
-| `solicitacao` | 96,6% | 98,8% | 89,7% |
+| `solicitacao` | 96,2% | 98,7% | 88,7% |
 | `cobranca` | 100,0% | 100,0% | — (sem desvios) |
 | `seguranca` | 96,6% | 98,4% | 83,3% |
-| `usuario` | 91,3% | 92,5% | 65,4% |
+| `usuario` | 89,7% | 92,2% | 65,4% |
 | `shared` | 91,0% | 95,0% | — |
-| `catalogo` | 93,8% | 100,0% | 50,0% |
+| `catalogo` | 92,1% | 100,0% | 50,0% |
 | `avaliacao` | 83,3% | 87,5% | 50,0% |
-| `notificacao` | 54,1% | 59,1% | — |
+| `notificacao` | 100,0% | 100,0% | 100,0% |
 | `config` | 17,4% | 16,1% | 0,0% |
-| **Geral** | **85,4%** | **88,3%** | **79,7%** |
+| **Geral** | **86,5%** | **89,4%** | **79,3%** |
 
 O pacote `config` fica baixo porque `DadosDeDemonstracao` só roda nos perfis `dev` e
 `demo`, fora dos testes.
@@ -162,7 +162,7 @@ src/main/java/br/com/obrix/
 ├─ solicitacao/   Solicitacao, HistoricoStatus, máquina de estados, tarefas agendadas
 ├─ avaliacao/     Avaliacao
 ├─ cobranca/      Cobranca e cálculo da comissão
-└─ notificacao/   Notificacao
+└─ notificacao/   Notificacao e endpoints dos avisos
 
 src/main/resources/
 ├─ db/migration/  Flyway: esquema e carga inicial do catálogo
@@ -179,7 +179,7 @@ Sem framework, por exigência da disciplina. A organização é a seguinte:
 | `js/api.js` | Camada de acesso a dados. Toda comunicação passa por aqui; as telas não sabem a origem da resposta. |
 | `js/demo.js` | Implementação da mesma interface resolvendo no navegador, para rodar sem back-end. |
 | `js/ui.js` | O que se repete: cabeçalho, selo de status, modal, aviso, formatação. |
-| `js/pagina-*.js` | Um arquivo por tela, só com o que é daquela tela. |
+| `js/pagina-*.js` | Um arquivo por tela, só com o que é daquela tela. `pagina-texto.js` atende as três páginas de texto: `ajuda.html`, `termos.html` e `privacidade.html`. |
 
 Decisões de interface que vale conhecer antes de ler o código:
 
@@ -193,6 +193,11 @@ Decisões de interface que vale conhecer antes de ler o código:
   fica escondido.** Esconder a proteção do cliente esvaziaria o requisito que ela atende.
 - **A lista de ações permitidas vem do back-end**, e não é recalculada no JavaScript:
   a regra de quem pode fazer o quê em cada status mora num lugar só.
+- **O modal de ação só fecha quando a API confirma.** Se ela recusar, o erro aparece
+  dentro do modal e o que foi digitado continua lá.
+- **As notificações ficam num sino no cabeçalho**, com o número de não lidas. O total é
+  atualizado ao abrir a página, ao voltar para ela e depois de cada ação. Não há consulta
+  periódica, que renovaria a sessão sozinha e impediria a expiração por inatividade.
 
 ---
 
@@ -225,7 +230,7 @@ As regras que o código garante:
      o serviço é concluído, o valor do cliente fica gravado em `valorConfirmadoCliente` e
      a cobrança é gerada;
    - **valor diferente:** o serviço vai para `CONTESTADA`, com autor `CLIENTE` e o motivo
-     automático *"Divergencia de valor: o valor informado pelo cliente (R$ X) nao confere
+     automático *"Divergência de valor: o valor informado pelo cliente (R$ X) não confere
      com o registrado pelo profissional."* Nenhuma cobrança é gerada, o profissional é
      notificado e precisa registrar a conclusão de novo.
 
@@ -288,11 +293,15 @@ genérico: o nome do endpoint diz qual transição está sendo pedida.
 | `POST` | `/solicitacoes/{id}/avaliar` | Avaliação, só após a confirmação |
 | `GET` | `/solicitacoes/extrato` | Extrato de comissões do profissional |
 | `GET` `PUT` | `/conta` | Minha conta |
+| `POST` | `/conta/senha` | Troca de senha |
+| `GET` | `/notificacoes` | Avisos de quem está logado, paginados |
+| `GET` | `/notificacoes/nao-lidas/total` | Quantos avisos não foram lidos |
+| `POST` | `/notificacoes/{id}/lida` · `/notificacoes/todas-lidas` | Marca um ou todos como lidos |
 
 Erros saem padronizados, sem stack trace:
 
 ```json
-{ "codigo": "TRANSICAO_INVALIDA", "mensagem": "Nao e possivel passar de CONCLUIDA para ACEITA.", "campos": [] }
+{ "codigo": "TRANSICAO_INVALIDA", "mensagem": "Este serviço está como \"Concluída\" e não pode passar para \"Aceita\". Atualize a página para ver as ações disponíveis.", "campos": [] }
 ```
 
 ---
@@ -315,7 +324,13 @@ Erros saem padronizados, sem stack trace:
 - **Exclusão é anonimização**, não apagamento: os dados pessoais saem em até 30 dias e o
   histórico dos serviços permanece. Apagar de verdade quebraria o registro da outra parte.
 - Aceite dos termos registrado com data e versão.
-- Exportação dos dados pessoais em arquivo estruturado.
+- Exportação dos **dados cadastrais** em JSON. O arquivo não inclui solicitações,
+  avaliações, cobranças nem notificações, e a tela diz isso.
+- As notificações não gravam o nome da outra parte, que continuaria aparecendo depois da
+  anonimização. Avisos gravados antes dessa mudança, em bancos já existentes, mantêm o
+  texto antigo.
+- Os termos de uso e a política de privacidade são modelos simplificados, para fins
+  acadêmicos. Falta definir o encarregado e um canal de atendimento.
 
 ---
 
@@ -334,8 +349,11 @@ Declarado na abertura do projeto, e por isso ausente do código:
 
 Anotados aqui porque são reais, e não para serem descobertos depois:
 
-- Uma solicitação abandonada em `EM_EXECUCAO` não tem saída prevista. O caminho seria
-  permitir cancelamento também nesse estado, com motivo.
+- **H-07 (avaliação heurística):** não há saída para um serviço parado. Em `EM_EXECUCAO`,
+  ninguém pode cancelar. Em `CONTESTADA`, o cliente não tem nenhuma ação e depende do
+  profissional. A correção muda a regra de negócio, por isso ficou fora do CR-015. O
+  caminho seria permitir cancelamento com motivo em `EM_EXECUCAO` e definir um desfecho
+  para as contestações paradas.
 - Uma contestação sem acordo fica suspensa indefinidamente — não há árbitro, porque não
   há perfil administrativo no escopo. O lado seguro é o adotado: na dúvida, não cobra.
 - A `Notificacao` ainda não referencia a solicitação de origem.
