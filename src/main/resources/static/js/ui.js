@@ -562,6 +562,22 @@
     inserirNoTopo(faixa);
   };
 
+  /**
+   * Preenche nos textos o percentual e o prazo vigentes. O HTML traz os valores
+   * padrao, que ficam se a resposta nao tiver as regras.
+   */
+  UI.preencherRegras = function (regras) {
+    function preencher(seletor, texto) {
+      document.querySelectorAll(seletor).forEach(function (el) { el.textContent = texto; });
+    }
+    if (regras.percentualComissao !== undefined) {
+      preencher('[data-percentual-comissao]', UI.percentual(regras.percentualComissao));
+    }
+    if (regras.prazoConfirmacaoDias !== undefined) {
+      preencher('[data-prazo-dias]', UI.dias(regras.prazoConfirmacaoDias));
+    }
+  };
+
   /* ---------------------------------------------------------------- abas */
 
   /**

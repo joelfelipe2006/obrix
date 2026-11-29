@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajuda — Obrix</title>
+  <link rel="stylesheet" href="css/obrix.css">
+</head>
+<body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+<header data-topo></header>
+<main class="container painel" id="conteudo" tabindex="-1">
+  <div class="cartao texto-corrido">
+    <h1>Ajuda</h1>
+    <p class="painel-apoio">Perguntas frequentes sobre o fluxo do serviço e a comissão.</p>
+
+    <h2>Para começar</h2>
+    <h3>Preciso de conta para buscar um profissional?</h3>
+    <p>Não. A busca e os perfis são abertos. A conta só é necessária para solicitar um serviço.</p>
+    <h3>Quanto custa usar o Obrix?</h3>
+    <p>Para o cliente, nada. Para o profissional, também não há custo para ter um perfil, receber
+      pedidos e trocar contatos. Ele paga comissão só sobre serviços com a conclusão confirmada.</p>
+    <h3>Quando vejo o telefone da outra pessoa?</h3>
+    <p>Quando o profissional aceita o pedido. O telefone e o e-mail aparecem no cartão do serviço,
+      para os dois.</p>
+
+    <h2>Durante o serviço</h2>
+    <h3>Quais são as etapas?</h3>
+    <ol>
+      <li><strong>Solicitada:</strong> o cliente enviou o pedido. O profissional aceita ou recusa.</li>
+      <li><strong>Aceita:</strong> os contatos foram liberados, e vocês combinam os detalhes.</li>
+      <li><strong>Em execução:</strong> o profissional iniciou o serviço.</li>
+      <li><strong>Aguardando confirmação:</strong> o profissional registrou a conclusão e o valor do
+        serviço. Agora é a vez do cliente.</li>
+      <li><strong>Concluída:</strong> a conclusão foi confirmada. O cliente já pode avaliar.</li>
+    </ol>
+    <p>Um pedido também pode ficar como <strong>Recusada</strong>, <strong>Cancelada</strong> ou
+      <strong>Contestada</strong>.</p>
+    <h3>Até quando posso cancelar?</h3>
+    <p>O cliente pode cancelar até o início da execução. O profissional pode recusar antes de aceitar
+      e cancelar depois de aceitar. Depois do início da execução, ninguém pode cancelar.</p>
+    <h3>Como sei que algo mudou?</h3>
+    <p>O sino no alto da página mostra quantas notificações você ainda não leu. Abra o sino para ver
+      a lista. O número é atualizado quando você abre uma página, volta para ela ou faz uma ação.</p>
+
+    <h2 id="confirmacao">Confirmação e contestação</h2>
+    <h3>Como confirmo a conclusão?</h3>
+    <p>No cartão do serviço, escolha "Confirmar conclusão" e informe quanto você pagou, por exemplo
+      280,50. Se não lembrar, veja o comprovante, como o do Pix ou o recibo.</p>
+    <h3>Por que não vejo o valor que o profissional registrou?</h3>
+    <p>Para a conferência ser independente: cada um informa o valor sem copiar o do outro. Depois da
+      conclusão, o valor do serviço aparece para os dois.</p>
+    <h3>E se os valores forem diferentes?</h3>
+    <p>O serviço passa para "Contestada", sem comissão, e o profissional é avisado para revisar e
+      registrar a conclusão de novo. Depois, o cliente confirma outra vez.</p>
+    <h3>O que é contestar?</h3>
+    <p>É avisar que o serviço não saiu como combinado. Você informa o motivo, nenhuma comissão é
+      gerada e vocês resolvem diretamente. O Obrix não julga a divergência. Quando ela for
+      resolvida, o profissional registra a conclusão de novo.</p>
+    <h3>E se o cliente não responder?</h3>
+    <p>Depois de <span data-prazo-dias>7 dias</span>, a conclusão é confirmada automaticamente com o valor registrado pelo
+      profissional. Isso não acontece se o serviço já tiver sido contestado alguma vez.</p>
+
+    <h2 id="comissao">Comissão</h2>
+    <h3>Quando a comissão é gerada?</h3>
+    <p>Só quando a conclusão é confirmada, pelo cliente ou automaticamente no fim do prazo. Pedido
+      recusado ou cancelado não gera comissão. Um serviço contestado só gera se depois for confirmado.</p>
+    <h3>Como ela é calculada?</h3>
+    <p>São <span data-percentual-comissao>10%</span> do valor do serviço, pagos pelo profissional. O valor é arredondado para
+      centavos, e cada cobrança aparece na aba "Cobranças" do painel do profissional.</p>
+    <h3>O pagamento é feito pelo Obrix?</h3>
+    <p>Não. O cliente paga diretamente ao profissional. A comissão é só registrada: nesta versão,
+      o Obrix não movimenta dinheiro.</p>
+
+    <h2>Avaliação e conta</h2>
+    <h3>Quem pode avaliar?</h3>
+    <p>Só o cliente, uma vez por serviço e depois da conclusão. A avaliação fica pública no perfil do
+      profissional, sem o nome de quem avaliou.</p>
+    <h3>Como troco a senha?</h3>
+    <p>Em <a href="minha-conta.html">Minha conta</a>, no bloco "Alterar senha". Você precisa da senha
+      atual. Ainda não há recuperação de senha por e-mail.</p>
+    <h3>Como excluo a minha conta?</h3>
+    <p>Também em Minha conta. A <a href="privacidade.html#exclusao">Política de privacidade</a>
+      explica o que é apagado e o que permanece.</p>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="container rodape-interno">
+    <a href="ajuda.html">Ajuda</a>
+    <a href="termos.html">Termos de uso</a>
+    <a href="privacidade.html">Política de privacidade</a>
+    <span class="direita">Obrix &middot; 2026</span>
+  </div>
+</footer>
+
+<script src="js/demo.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pagina-texto.js"></script>
+</body>
+</html>
