@@ -14,8 +14,9 @@
 
   var GRUPOS = {
     todas:      function () { return true; },
-    andamento:  function (s) { return ['ACEITA', 'EM_EXECUCAO'].indexOf(s.status) !== -1; },
-    aguardando: function (s) { return ['AGUARDANDO_CONFIRMACAO', 'CONTESTADA'].indexOf(s.status) !== -1; },
+    // Contestada depende do profissional, que registra a conclusao de novo.
+    andamento:  function (s) { return ['ACEITA', 'EM_EXECUCAO', 'CONTESTADA'].indexOf(s.status) !== -1; },
+    aguardando: function (s) { return s.status === 'AGUARDANDO_CONFIRMACAO'; },
     concluidas: function (s) { return s.status === 'CONCLUIDA'; },
     canceladas: function (s) { return ['CANCELADA', 'RECUSADA'].indexOf(s.status) !== -1; }
   };
@@ -80,9 +81,8 @@
   }
 
   function atualizarContadorDaAba() {
-    var pendentes = solicitacoes.filter(function (s) {
-      return s.status === 'AGUARDANDO_CONFIRMACAO';
-    }).length;
+    // O mesmo filtro da aba: o numero e sempre o de cartoes que ela mostra.
+    var pendentes = solicitacoes.filter(GRUPOS.aguardando).length;
     var aba = abas.querySelector('[data-filtro="aguardando"]');
     aba.innerHTML = 'Aguardando você' +
       (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
