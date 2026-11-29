@@ -9,7 +9,7 @@
     sessao = inicio.sessao;
     alvo = document.getElementById('perfil');
     var id = UI.parametro('id');
-    if (!id) { alvo.innerHTML = '<div class="vazio">Profissional nao informado.</div>'; return; }
+    if (!id) { alvo.innerHTML = '<div class="vazio">Profissional não informado.</div>'; return; }
     return Api.perfilPublico(id).then(desenhar);
   }).catch(UI.erro);
 
@@ -34,17 +34,17 @@
               }).join('') +
             '</div>' +
           '</div>' +
-          '<a class="btn btn-primario" href="' + destino + '">Solicitar servico</a>' +
+          '<a class="btn btn-primario" href="' + destino + '">Solicitar serviço</a>' +
         '</div>' +
       '</article>' +
 
       '<div class="aviso aviso-info" style="margin-top:16px">' +
-        'Telefone e e-mail nao aparecem aqui. O contato e liberado para os dois lados ' +
-        'assim que o profissional aceita a solicitacao, e sem nenhum custo.' +
+        'Telefone e e-mail não aparecem aqui. O contato é liberado para os dois lados ' +
+        'assim que o profissional aceita a solicitação, e sem nenhum custo.' +
       '</div>' +
 
       '<section class="cartao" style="margin-top:16px">' +
-        '<h2>Avaliacoes</h2>' +
+        '<h2>Avaliações</h2>' +
         (p.avaliacoes.length
           ? p.avaliacoes.map(function (a) {
               return '<div class="avaliacao-item">' +
@@ -54,8 +54,8 @@
                          UI.escapar(a.dataHora) + '</p>' +
                      '</div>';
             }).join('')
-          : '<p class="painel-apoio" style="margin-top:8px">Este profissional ainda nao recebeu avaliacoes. ' +
-            'Toda avaliacao no Obrix vem de um servico efetivamente concluido.</p>') +
+          : '<p class="painel-apoio" style="margin-top:8px">Este profissional ainda não recebeu avaliações. ' +
+            'Toda avaliação no Obrix vem de um serviço efetivamente concluído.</p>') +
       '</section>';
   }
 })();

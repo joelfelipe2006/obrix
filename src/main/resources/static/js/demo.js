@@ -28,8 +28,8 @@
 
   var ROTULOS = {
     SOLICITADA: 'Solicitada', ACEITA: 'Aceita', RECUSADA: 'Recusada',
-    EM_EXECUCAO: 'Em execucao', AGUARDANDO_CONFIRMACAO: 'Aguardando confirmacao',
-    CONTESTADA: 'Contestada', CONCLUIDA: 'Concluida', CANCELADA: 'Cancelada'
+    EM_EXECUCAO: 'Em execução', AGUARDANDO_CONFIRMACAO: 'Aguardando confirmação',
+    CONTESTADA: 'Contestada', CONCLUIDA: 'Concluída', CANCELADA: 'Cancelada'
   };
 
   /* ---------------------------------------------------------------- estado */
@@ -88,31 +88,31 @@
 
   function criarEstadoInicial() {
     var categorias = [
-      { id: 1, nome: 'Eletrica' },      { id: 2, nome: 'Hidraulica' },
+      { id: 1, nome: 'Elétrica' },      { id: 2, nome: 'Hidráulica' },
       { id: 3, nome: 'Pintura' },       { id: 4, nome: 'Alvenaria' },
       { id: 5, nome: 'Limpeza' },       { id: 6, nome: 'Jardinagem' },
-      { id: 7, nome: 'Marcenaria' },    { id: 8, nome: 'Refrigeracao' }
+      { id: 7, nome: 'Marcenaria' },    { id: 8, nome: 'Refrigeração' }
     ];
 
     var regioes = [
-      { id: 1, cidade: 'Goiania', bairro: 'Setor Sul' },
-      { id: 2, cidade: 'Goiania', bairro: 'Setor Bueno' },
-      { id: 3, cidade: 'Goiania', bairro: 'Setor Oeste' },
-      { id: 4, cidade: 'Goiania', bairro: 'Setor Marista' },
-      { id: 5, cidade: 'Goiania', bairro: 'Jardim America' },
-      { id: 6, cidade: 'Goiania', bairro: 'Setor Campinas' },
-      { id: 7, cidade: 'Aparecida de Goiania', bairro: 'Centro' }
+      { id: 1, cidade: 'Goiânia', bairro: 'Setor Sul' },
+      { id: 2, cidade: 'Goiânia', bairro: 'Setor Bueno' },
+      { id: 3, cidade: 'Goiânia', bairro: 'Setor Oeste' },
+      { id: 4, cidade: 'Goiânia', bairro: 'Setor Marista' },
+      { id: 5, cidade: 'Goiânia', bairro: 'Jardim América' },
+      { id: 6, cidade: 'Goiânia', bairro: 'Setor Campinas' },
+      { id: 7, cidade: 'Aparecida de Goiânia', bairro: 'Centro' }
     ];
 
     var usuarios = [
       { id: 1, perfil: 'CLIENTE', nome: 'Ana Carolina Souza', email: 'ana@exemplo.com',
         telefone: '(62) 98111-4512', senha: 'obrix123',
         endereco: { cep: '74080-010', logradouro: 'Rua 84', numero: '120',
-                    bairro: 'Setor Sul', cidade: 'Goiania', estado: 'GO' } },
+                    bairro: 'Setor Sul', cidade: 'Goiânia', estado: 'GO' } },
 
       { id: 2, perfil: 'PRESTADOR', nome: 'Carlos Mendes', email: 'carlos@exemplo.com',
         telefone: '(62) 98222-1180', senha: 'obrix123', cpf: '12345678901',
-        descricaoProfissional: 'Eletricista com 12 anos de experiencia em instalacoes residenciais.',
+        descricaoProfissional: 'Eletricista com 12 anos de experiência em instalações residenciais.',
         categoriaIds: [1], regiaoIds: [1, 2] },
 
       { id: 3, perfil: 'PRESTADOR', nome: 'Rita Alves', email: 'rita@exemplo.com',
@@ -120,19 +120,19 @@
         descricaoProfissional: 'Pintora residencial. Trabalho limpo e prazo combinado.',
         categoriaIds: [3], regiaoIds: [1, 2] },
 
-      { id: 4, perfil: 'PRESTADOR', nome: 'Joao Ferreira', email: 'joao@exemplo.com',
+      { id: 4, perfil: 'PRESTADOR', nome: 'João Ferreira', email: 'joao@exemplo.com',
         telefone: '(62) 98444-7788', senha: 'obrix123', cpf: '34567890123',
-        descricaoProfissional: 'Jardinagem, poda e manutencao de areas verdes.',
+        descricaoProfissional: 'Jardinagem, poda e manutenção de áreas verdes.',
         categoriaIds: [6], regiaoIds: [1, 5] },
 
       { id: 5, perfil: 'PRESTADOR', nome: 'Marcos Pereira', email: 'marcos@exemplo.com',
         telefone: '(62) 98555-9090', senha: 'obrix123', cpf: '45678901234',
-        descricaoProfissional: 'Encanador. Vazamentos, caixa dágua e instalacoes.',
+        descricaoProfissional: 'Encanador. Vazamentos, caixa d’água e instalações.',
         categoriaIds: [2], regiaoIds: [1] },
 
       { id: 6, perfil: 'PRESTADOR', nome: 'Beatriz Lima', email: 'beatriz@exemplo.com',
         telefone: '(62) 98666-3131', senha: 'obrix123', cpf: '56789012345',
-        descricaoProfissional: 'Eletricista recem-cadastrada na plataforma.',
+        descricaoProfissional: 'Eletricista recém-cadastrada na plataforma.',
         categoriaIds: [1], regiaoIds: [1] }
     ];
 
@@ -181,7 +181,7 @@
     }
 
     // 1. Aguardando confirmacao — o caso dos mockups: R$ 280,00.
-    var chuveiro = nova(2, 1, 'Instalacao de chuveiro eletrico 220v no banheiro social.', 2);
+    var chuveiro = nova(2, 1, 'Instalação de chuveiro elétrico 220v no banheiro social.', 2);
     mover(chuveiro, 'ACEITA', null, 'PRESTADOR');
     mover(chuveiro, 'EM_EXECUCAO', null, 'PRESTADOR');
     chuveiro.valorFinal = 280;
@@ -189,7 +189,7 @@
     mover(chuveiro, 'AGUARDANDO_CONFIRMACAO', null, 'PRESTADOR');
 
     // 2. Em execucao.
-    var pintura = nova(3, 3, 'Pintura da sala e do corredor, tinta ja comprada.', 5);
+    var pintura = nova(3, 3, 'Pintura da sala e do corredor, tinta já comprada.', 5);
     mover(pintura, 'ACEITA', null, 'PRESTADOR');
     mover(pintura, 'EM_EXECUCAO', null, 'PRESTADOR');
 
@@ -207,7 +207,7 @@
       comentario: 'Pontual, explicou tudo e deixou limpo.', dataHora: dataHora(hoje(-8)) });
 
     // 4. Solicitada — aguardando resposta do profissional.
-    nova(4, 6, 'Poda de duas arvores no quintal dos fundos.', 7);
+    nova(4, 6, 'Poda de duas árvores no quintal dos fundos.', 7);
 
     // 5. Contestada — nenhuma cobranca foi gerada.
     var torneira = nova(5, 2, 'Conserto de vazamento na torneira da pia.', -3);
@@ -349,20 +349,20 @@
 
   function exigirSessao() {
     var e = ler();
-    if (!e.sessao) throw erro('NAO_AUTENTICADO', 'Faca login para continuar.');
+    if (!e.sessao) throw erro('NAO_AUTENTICADO', 'Faça login para continuar.');
     return e.sessao;
   }
 
   function buscarSolicitacao(id) {
     var s = ler().solicitacoes.filter(function (x) { return x.id === Number(id); })[0];
-    if (!s) throw erro('NAO_ENCONTRADO', 'Solicitacao nao encontrada.');
+    if (!s) throw erro('NAO_ENCONTRADO', 'Solicitação não encontrada.');
     return s;
   }
 
   function mover(s, novo, motivo, autor) {
     if ((TRANSICOES[s.status] || []).indexOf(novo) === -1) {
       throw erro('TRANSICAO_INVALIDA',
-                 'Nao e possivel passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS[novo] + '.');
+                 'Não é possível passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS[novo] + '.');
     }
     s.historico.push({ statusAnterior: s.status, statusNovo: novo,
                        dataHora: dataHora(new Date()), motivo: motivo || null, autor: autor });
@@ -408,7 +408,7 @@
     cadastrarCliente: function (dados) {
       var e = ler();
       if (e.usuarios.some(function (u) { return u.email.toLowerCase() === dados.email.toLowerCase(); })) {
-        throw erro('EMAIL_EM_USO', 'Este e-mail ja esta cadastrado.');
+        throw erro('EMAIL_EM_USO', 'Este e-mail já está cadastrado.');
       }
       var novo = {
         id: proximoId(e.usuarios), perfil: 'CLIENTE', nome: dados.nome, email: dados.email,
@@ -423,13 +423,13 @@
     cadastrarPrestador: function (dados) {
       var e = ler();
       if (e.usuarios.some(function (u) { return u.email.toLowerCase() === dados.email.toLowerCase(); })) {
-        throw erro('EMAIL_EM_USO', 'Este e-mail ja esta cadastrado.');
+        throw erro('EMAIL_EM_USO', 'Este e-mail já está cadastrado.');
       }
       if (!dados.categoriaIds || !dados.categoriaIds.length) {
         throw erro('CATEGORIA_OBRIGATORIA', 'Selecione ao menos uma categoria.');
       }
       if (!dados.regiaoIds || !dados.regiaoIds.length) {
-        throw erro('REGIAO_OBRIGATORIA', 'Selecione ao menos uma regiao.');
+        throw erro('REGIAO_OBRIGATORIA', 'Selecione ao menos uma região.');
       }
       var novo = {
         id: proximoId(e.usuarios), perfil: 'PRESTADOR', nome: dados.nome, email: dados.email,
@@ -491,7 +491,7 @@
 
     perfilPublico: function (id) {
       var u = usuario(Number(id));
-      if (!u || u.perfil !== 'PRESTADOR') throw erro('NAO_ENCONTRADO', 'Profissional nao encontrado.');
+      if (!u || u.perfil !== 'PRESTADOR') throw erro('NAO_ENCONTRADO', 'Profissional não encontrado.');
       var e = ler();
       return {
         id: u.id, nome: u.nome, descricaoProfissional: u.descricaoProfissional,
@@ -512,7 +512,7 @@
     criarSolicitacao: function (dados) {
       var sessao = exigirSessao();
       if (sessao.perfil !== 'CLIENTE') {
-        throw erro('NAO_AUTORIZADO', 'Esta acao e exclusiva de clientes.');
+        throw erro('NAO_AUTORIZADO', 'Esta ação é exclusiva de clientes.');
       }
       var e = ler();
       var prestador = usuario(Number(dados.prestadorId));
@@ -523,7 +523,7 @@
       if (prestador.categoriaIds.indexOf(categoriaId) === -1 ||
           prestador.regiaoIds.indexOf(regiaoId) === -1) {
         throw erro('FORA_DE_ATUACAO',
-                   'Este profissional nao atende essa categoria nessa regiao.');
+                   'Este profissional não atende essa categoria nessa região.');
       }
 
       var s = {
@@ -558,7 +558,7 @@
       var sessao = exigirSessao();
       var s = buscarSolicitacao(id);
       if (s.clienteId !== sessao.id && s.prestadorId !== sessao.id) {
-        throw erro('NAO_AUTORIZADO', 'Voce nao participa desta solicitacao.');
+        throw erro('NAO_AUTORIZADO', 'Você não participa desta solicitação.');
       }
       return paraResposta(s, sessao.id);
     },
@@ -572,7 +572,7 @@
       var ehCliente = s.clienteId === sessao.id;
       var ehPrestador = s.prestadorId === sessao.id;
       if (!ehCliente && !ehPrestador) {
-        throw erro('NAO_AUTORIZADO', 'Voce nao participa desta solicitacao.');
+        throw erro('NAO_AUTORIZADO', 'Você não participa desta solicitação.');
       }
 
       switch (nome) {
@@ -613,7 +613,7 @@
           }
           if (s.status !== 'AGUARDANDO_CONFIRMACAO') {
             throw erro('TRANSICAO_INVALIDA',
-                       'Nao e possivel passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS.CONCLUIDA + '.');
+                       'Não é possível passar de ' + ROTULOS[s.status] + ' para ' + ROTULOS.CONCLUIDA + '.');
           }
           if (!global.Api.mesmoValor(corpo.valorPago, s.valorFinal)) {
             mover(s, 'CONTESTADA', global.Api.motivoDivergencia(corpo.valorPago), 'CLIENTE');
@@ -635,7 +635,7 @@
         case 'cancelar':
           // Mesma regra do back-end: antes do aceite, o prestador recusa.
           if (!ehCliente && s.status === 'SOLICITADA') {
-            throw erro('USE_RECUSAR', 'Antes de aceitar, o profissional nao cancela: use Recusar.');
+            throw erro('USE_RECUSAR', 'Antes de aceitar, o profissional não cancela: use Recusar.');
           }
           exigirMotivo(corpo.motivo);
           mover(s, 'CANCELADA', corpo.motivo, ehCliente ? 'CLIENTE' : 'PRESTADOR');
@@ -645,10 +645,10 @@
           exigirCliente(ehCliente);
           if (s.status !== 'CONCLUIDA') {
             throw erro('AVALIACAO_NAO_LIBERADA',
-                       'A avaliacao so e liberada apos a confirmacao da conclusao.');
+                       'A avaliação só é liberada após a confirmação da conclusão.');
           }
           if (temAvaliacao(s.id)) {
-            throw erro('AVALIACAO_DUPLICADA', 'Este servico ja foi avaliado.');
+            throw erro('AVALIACAO_DUPLICADA', 'Este serviço já foi avaliado.');
           }
           if (!(corpo.nota >= 1 && corpo.nota <= 5)) {
             throw erro('NOTA_INVALIDA', 'A nota deve estar entre 1 e 5.');
@@ -659,7 +659,7 @@
           break;
 
         default:
-          throw erro('ACAO_DESCONHECIDA', 'Acao nao reconhecida: ' + nome);
+          throw erro('ACAO_DESCONHECIDA', 'Ação não reconhecida: ' + nome);
       }
 
       salvar();
@@ -669,7 +669,7 @@
     extrato: function () {
       var sessao = exigirSessao();
       if (sessao.perfil !== 'PRESTADOR') {
-        throw erro('NAO_AUTORIZADO', 'Esta acao e exclusiva de profissionais.');
+        throw erro('NAO_AUTORIZADO', 'Esta ação é exclusiva de profissionais.');
       }
       var e = ler();
       var itens = e.cobrancas
@@ -717,7 +717,7 @@
           throw erro('CATEGORIA_OBRIGATORIA', 'Mantenha ao menos uma categoria.');
         }
         if (!dados.regiaoIds || !dados.regiaoIds.length) {
-          throw erro('REGIAO_OBRIGATORIA', 'Mantenha ao menos uma regiao.');
+          throw erro('REGIAO_OBRIGATORIA', 'Mantenha ao menos uma região.');
         }
         u.descricaoProfissional = dados.descricaoProfissional;
         u.categoriaIds = dados.categoriaIds.map(Number);
@@ -737,11 +737,11 @@
   };
 
   function exigirCliente(ok) {
-    if (!ok) throw erro('NAO_AUTORIZADO', 'Esta acao e exclusiva do cliente dono da solicitacao.');
+    if (!ok) throw erro('NAO_AUTORIZADO', 'Esta ação é exclusiva do cliente dono da solicitação.');
   }
 
   function exigirPrestador(ok) {
-    if (!ok) throw erro('NAO_AUTORIZADO', 'Esta acao e exclusiva do profissional destinatario.');
+    if (!ok) throw erro('NAO_AUTORIZADO', 'Esta ação é exclusiva do profissional destinatário.');
   }
 
   global.ObrixDemo = Demo;

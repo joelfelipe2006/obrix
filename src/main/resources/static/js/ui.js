@@ -69,11 +69,11 @@
     html += '</span>';
 
     if (!quantidade) {
-      return html + ' <span class="sem-avaliacao">Ainda sem avaliacao</span>';
+      return html + ' <span class="sem-avaliacao">Ainda sem avaliação</span>';
     }
     return html + ' <span class="nota-numero">' + Number(nota).toFixed(1).replace('.', ',') +
            '</span> <span class="sem-avaliacao">(' + quantidade +
-           (quantidade === 1 ? ' avaliacao)' : ' avaliacoes)') + '</span>';
+           (quantidade === 1 ? ' avaliação)' : ' avaliações)') + '</span>';
   };
 
   /* --------------------------------------------------------------- avisos */
@@ -306,7 +306,7 @@
           '</span>' +
           '<span class="marca-nome">OBRIX</span>' +
         '</a>' +
-        '<nav class="topo-acoes" aria-label="Navegacao principal">' + acoes + '</nav>' +
+        '<nav class="topo-acoes" aria-label="Navegação principal">' + acoes + '</nav>' +
       '</div>';
 
     var botaoSair = topo.querySelector('[data-sair]');
@@ -329,7 +329,7 @@
     var faixa = document.createElement('div');
     faixa.className = 'faixa-erro';
     faixa.setAttribute('role', 'alert');
-    faixa.innerHTML = '<div class="container"><strong>Sem conexao com o servidor.</strong> ' +
+    faixa.innerHTML = '<div class="container"><strong>Sem conexão com o servidor.</strong> ' +
       UI.escapar(mensagem || '') +
       ' <button type="button" class="btn-texto" data-tentar-de-novo>Tentar de novo</button></div>';
     faixa.querySelector('[data-tentar-de-novo]').addEventListener('click', function () {
@@ -347,8 +347,8 @@
     if (document.querySelector('.faixa-demo')) return;
     var faixa = document.createElement('div');
     faixa.className = 'faixa-demo';
-    faixa.innerHTML = '<div class="container"><strong>Dados de demonstracao</strong> — ' +
-      'rodando sem back-end, com um modulo local no navegador. ' +
+    faixa.innerHTML = '<div class="container"><strong>Dados de demonstração</strong> — ' +
+      'rodando sem back-end, com um módulo local no navegador. ' +
       'Entre com <strong>ana@exemplo.com</strong> ou <strong>carlos@exemplo.com</strong>, ' +
       'senha <strong>obrix123</strong>.</div>';
     inserirNoTopo(faixa);

@@ -44,8 +44,8 @@ test('demonstracao: valor diferente contesta sem cobranca, com o motivo do back-
   const ultimo = r.historico[r.historico.length - 1];
   assert.equal(ultimo.autor, 'CLIENTE');
   assert.equal(ultimo.motivo,
-    'Divergencia de valor: o valor informado pelo cliente (R$ 1.500,50) ' +
-    'nao confere com o registrado pelo profissional.');
+    'Divergência de valor: o valor informado pelo cliente (R$ 1.500,50) ' +
+    'não confere com o registrado pelo profissional.');
 });
 
 test('demonstracao: sem valor pago, ou com valor <= 0, recusa e nada muda', () => {

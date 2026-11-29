@@ -71,8 +71,8 @@
     if (!filtradas.length) {
       lista.innerHTML = '<div class="vazio">' +
         (solicitacoes.length
-          ? 'Nenhuma solicitacao neste filtro.'
-          : 'Voce ainda nao solicitou nenhum servico. <br><a href="index.html">Buscar um profissional</a>') +
+          ? 'Nenhuma solicitação neste filtro.'
+          : 'Você ainda não solicitou nenhum serviço. <br><a href="index.html">Buscar um profissional</a>') +
         '</div>' + mais;
       return;
     }
@@ -84,7 +84,7 @@
       return s.status === 'AGUARDANDO_CONFIRMACAO';
     }).length;
     var aba = abas.querySelector('[data-filtro="aguardando"]');
-    aba.innerHTML = 'Aguardando voce' +
+    aba.innerHTML = 'Aguardando você' +
       (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
   }
 
@@ -99,13 +99,13 @@
         '<div class="valor-bloco">' +
           '<div class="valor-rotulo">Valor: você informa ao confirmar</div>' +
           (s.prazoConfirmacao && destacar
-            ? '<div class="prazo">Responda ate ' + UI.escapar(s.prazoConfirmacao) + '</div>'
+            ? '<div class="prazo">Responda até ' + UI.escapar(s.prazoConfirmacao) + '</div>'
             : '') +
         '</div>';
     } else if (s.status === 'CONCLUIDA' && s.valorFinal !== null && s.valorFinal !== undefined) {
       valor =
         '<div class="valor-bloco">' +
-          '<div class="valor-rotulo">Valor do servico</div>' +
+          '<div class="valor-rotulo">Valor do serviço</div>' +
           '<div class="valor-numero">' + UI.moeda(s.valorFinal) + '</div>' +
         '</div>';
     }
@@ -122,19 +122,19 @@
             UI.escapar(s.categoria) + ' &middot; ' + UI.escapar(s.regiao) + '</p>' +
           contato(s) +
           (s.status === 'CONTESTADA'
-            ? '<p class="nota-contestada">Nenhuma cobranca foi gerada. Resolva a divergencia ' +
-              'direto com o profissional; ele registrara a conclusao de novo.</p>'
+            ? '<p class="nota-contestada">Nenhuma cobrança foi gerada. Resolva a divergência ' +
+              'direto com o profissional; ele registrará a conclusão de novo.</p>'
             : '') +
           (s.motivo && ['RECUSADA', 'CANCELADA', 'CONTESTADA'].indexOf(s.status) !== -1
             ? '<p class="nota-contestada">Motivo: ' + UI.escapar(s.motivo) + '</p>'
             : '') +
           (s.status === 'CONCLUIDA' && s.cobranca
-            ? '<p class="nota-contestada">Comissao de ' + UI.moeda(s.cobranca.valorComissao) +
+            ? '<p class="nota-contestada">Comissão de ' + UI.moeda(s.cobranca.valorComissao) +
               ' registrada ao profissional' +
               (s.confirmacaoAutomatica
                 ? ', por decurso do prazo de ' + UI.dias(regras.prazoConfirmacaoDias) + '.' : '.') + '</p>'
             : '') +
-          (s.notaAvaliacao ? '<p class="nota-contestada">Voce avaliou com ' +
+          (s.notaAvaliacao ? '<p class="nota-contestada">Você avaliou com ' +
             s.notaAvaliacao + ' estrelas.</p>' : '') +
         '</div>' +
         valor +
@@ -157,8 +157,8 @@
                  : acao === 'avaliar'   ? 'btn-escuro'
                  : acao === 'cancelar'  ? 'btn-perigo'
                  : 'btn-secundario';
-      var rotulo = { confirmar: 'Confirmar conclusao', contestar: 'Contestar',
-                     cancelar: 'Cancelar solicitacao', avaliar: 'Avaliar profissional' }[acao] || acao;
+      var rotulo = { confirmar: 'Confirmar conclusão', contestar: 'Contestar',
+                     cancelar: 'Cancelar solicitação', avaliar: 'Avaliar profissional' }[acao] || acao;
       return '<button type="button" class="btn ' + classe + '" ' +
              'data-acao="' + acao + '" data-id="' + s.id + '">' + rotulo + '</button>';
     }).join('');
@@ -192,19 +192,19 @@
     // Confirmacao as cegas: nada aqui mostra o valor do profissional, nem a
     // comissao em reais (que o revelaria por conta simples).
     UI.abrirModal({
-      titulo: 'Confirmar a conclusao do servico',
-      rotuloConfirmar: 'Confirmar conclusao',
+      titulo: 'Confirmar a conclusão do serviço',
+      rotuloConfirmar: 'Confirmar conclusão',
       rotuloCancelar: 'Voltar',
       corpo:
-        '<p class="valor-rotulo">Servico</p>' +
+        '<p class="valor-rotulo">Serviço</p>' +
         '<h3>' + UI.escapar(s.descricao) + '</h3>' +
         '<p class="sub" style="color:var(--texto-2);font-size:14px">' +
           UI.escapar(s.prestador.nome) + ' &middot; ' + UI.escapar(s.categoria) +
-          ' &middot; execucao registrada em ' + UI.escapar(s.dataRegistroConclusao || '—') + '</p>' +
+          ' &middot; execução registrada em ' + UI.escapar(s.dataRegistroConclusao || '—') + '</p>' +
 
         '<div class="aviso aviso-ok" style="margin-top:16px;display:block">' +
-          '<div style="font-size:13.5px">O servico nao saiu como combinado? ' +
-            'Use "Contestar" e descreva a divergencia.</div>' +
+          '<div style="font-size:13.5px">O serviço não saiu como combinado? ' +
+            'Use "Contestar" e descreva a divergência.</div>' +
         '</div>' +
 
         // Campo vazio de proposito: o cliente informa o que pagou, sem copiar o
@@ -220,37 +220,37 @@
 
         '<h3 style="margin-top:16px">Ao confirmar com o mesmo valor</h3>' +
         '<ul class="lista-efeitos">' +
-          '<li>O servico passa para o status Concluida e voce podera avaliar o profissional.</li>' +
-          '<li>A plataforma registra ao profissional a comissao de <strong>' +
-            UI.percentual(regras.percentualComissao) + '</strong> sobre o valor do servico.</li>' +
+          '<li>O serviço passa para o status Concluída e você poderá avaliar o profissional.</li>' +
+          '<li>A plataforma registra ao profissional a comissão de <strong>' +
+            UI.percentual(regras.percentualComissao) + '</strong> sobre o valor do serviço.</li>' +
         '</ul>' +
 
         (s.prazoConfirmacao
           ? '<div class="aviso aviso-alerta" style="margin-top:16px">' +
-            'Voce tem ate <strong>' + UI.escapar(s.prazoConfirmacao) + '</strong> para responder. ' +
-            'Sem confirmacao nem contestacao ate essa data, a conclusao e confirmada automaticamente.' +
+            'Você tem até <strong>' + UI.escapar(s.prazoConfirmacao) + '</strong> para responder. ' +
+            'Sem confirmação nem contestação até essa data, a conclusão é confirmada automaticamente.' +
             '</div>'
           : '') +
 
         '<p style="margin-top:14px;font-size:13px;color:var(--texto-3)">' +
-          'Nenhuma das duas acoes envolve pagamento pela plataforma. ' +
-          'O valor do servico e acertado direto com o profissional.</p>',
+          'Nenhuma das duas ações envolve pagamento pela plataforma. ' +
+          'O valor do serviço é acertado direto com o profissional.</p>',
 
       aoConfirmar: function (fundo) {
         var campo = fundo.querySelector('#valor-pago');
         var valorPago = Number(campo.value);
         var invalido = !campo.value || !(valorPago > 0);
         if (UI.mostrarErros(fundo, invalido
-          ? [{ campo: 'valorPago', mensagem: 'Informe quanto voce pagou, com valor maior que zero.' }]
+          ? [{ campo: 'valorPago', mensagem: 'Informe quanto você pagou, com valor maior que zero.' }]
           : [])) return false;
         // O resultado depende do valor: igual conclui, diferente contesta.
         Api.acao(s.id, 'confirmar', { valorPago: valorPago })
           .then(function (r) {
             if (r && r.status === 'CONTESTADA') {
-              UI.toast('O valor informado e diferente do registrado pelo profissional. ' +
-                       'A conclusao voltou para ele revisar e nenhuma comissao foi cobrada.', 'ok');
+              UI.toast('O valor informado é diferente do registrado pelo profissional. ' +
+                       'A conclusão voltou para ele revisar e nenhuma comissão foi cobrada.', 'ok');
             } else {
-              UI.toast('Servico confirmado. Comissao registrada ao profissional.', 'ok');
+              UI.toast('Serviço confirmado. Comissão registrada ao profissional.', 'ok');
             }
             return carregar();
           })
@@ -262,41 +262,41 @@
   /** Contestar e protecao permanente: avisa que o prazo automatico deixa de valer. */
   function abrirContestacao(s) {
     var modal = UI.abrirModal({
-      titulo: 'Contestar a conclusao',
-      rotuloConfirmar: 'Enviar contestacao',
+      titulo: 'Contestar a conclusão',
+      rotuloConfirmar: 'Enviar contestação',
       classeConfirmar: 'btn-escuro',
       corpo:
-        '<p class="painel-apoio">Use esta opcao se o servico nao corresponde ao que foi combinado.</p>' +
+        '<p class="painel-apoio">Use esta opção se o serviço não corresponde ao que foi combinado.</p>' +
         '<div class="cartao" style="box-shadow:none;margin-top:12px">' +
           '<h3>' + UI.escapar(s.descricao) + '</h3>' +
           '<p class="sub" style="color:var(--texto-2);font-size:14px">' +
             UI.escapar(s.prestador.nome) + ' &middot; ' + UI.escapar(s.categoria) + '</p>' +
         '</div>' +
         '<div class="campo" style="margin-top:16px">' +
-          '<label for="motivo-contestacao">Motivo da contestacao — obrigatorio</label>' +
+          '<label for="motivo-contestacao">Motivo da contestação — obrigatório</label>' +
           '<textarea id="motivo-contestacao" name="motivo" maxlength="500" required aria-required="true" ' +
-            'placeholder="Descreva o que nao corresponde ao combinado."></textarea>' +
+            'placeholder="Descreva o que não corresponde ao combinado."></textarea>' +
         '</div>' +
         '<div class="aviso aviso-alerta" style="display:block">' +
           '<strong>O que acontece ao contestar</strong>' +
           '<ul class="lista-efeitos">' +
-            '<li>O servico passa para o status Contestada.</li>' +
-            '<li>Nenhuma cobranca e gerada ao profissional.</li>' +
-            '<li>A confirmacao automatica deixa de valer para este servico — ' +
-              'contestar e protecao permanente, nao adiamento de ' +
+            '<li>O serviço passa para o status Contestada.</li>' +
+            '<li>Nenhuma cobrança é gerada ao profissional.</li>' +
+            '<li>A confirmação automática deixa de valer para este serviço — ' +
+              'contestar é proteção permanente, não adiamento de ' +
               UI.dias(regras.prazoConfirmacaoDias) + '.</li>' +
-            '<li>Resolvida a divergencia, ele registra uma nova conclusao para voce confirmar.</li>' +
+            '<li>Resolvida a divergência, ele registra uma nova conclusão para você confirmar.</li>' +
           '</ul>' +
         '</div>',
 
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-contestacao').value.trim();
         if (!motivo) {
-          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'O motivo e obrigatorio para contestar.' }]);
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'O motivo é obrigatório para contestar.' }]);
           return false;
         }
         executar(s.id, 'contestar', { motivo: motivo },
-                 'Contestacao enviada. Nenhuma cobranca foi gerada.');
+                 'Contestação enviada. Nenhuma cobrança foi gerada.');
       }
     });
     return modal;
@@ -304,15 +304,15 @@
 
   function abrirCancelamento(s) {
     UI.abrirModal({
-      titulo: 'Cancelar solicitacao',
-      rotuloConfirmar: 'Cancelar solicitacao',
+      titulo: 'Cancelar solicitação',
+      rotuloConfirmar: 'Cancelar solicitação',
       classeConfirmar: 'btn-perigo',
       rotuloCancelar: 'Voltar',
       corpo:
-        '<p class="painel-apoio">O cancelamento so e permitido enquanto o servico ainda ' +
-        'nao comecou.</p>' +
+        '<p class="painel-apoio">O cancelamento só é permitido enquanto o serviço ainda ' +
+        'não começou.</p>' +
         '<div class="campo" style="margin-top:12px">' +
-          '<label for="motivo-cancelamento">Motivo — obrigatorio</label>' +
+          '<label for="motivo-cancelamento">Motivo — obrigatório</label>' +
           '<textarea id="motivo-cancelamento" name="motivo" maxlength="500" required aria-required="true"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
@@ -321,7 +321,7 @@
           UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo do cancelamento.' }]);
           return false;
         }
-        executar(s.id, 'cancelar', { motivo: motivo }, 'Solicitacao cancelada.');
+        executar(s.id, 'cancelar', { motivo: motivo }, 'Solicitação cancelada.');
       }
     });
   }
@@ -334,9 +334,9 @@
 
     UI.abrirModal({
       titulo: 'Avaliar o profissional',
-      rotuloConfirmar: 'Enviar avaliacao',
+      rotuloConfirmar: 'Enviar avaliação',
       classeConfirmar: 'btn-escuro',
-      rotuloCancelar: 'Agora nao',
+      rotuloCancelar: 'Agora não',
       corpo:
         '<p class="painel-apoio">' + UI.escapar(s.prestador.nome) + ' &middot; ' +
           UI.escapar(s.descricao) + '</p>' +
@@ -345,18 +345,18 @@
           '<div class="caixa-selecao" id="notas">' + estrelas + '</div>' +
         '</fieldset>' +
         '<div class="campo">' +
-          '<label for="comentario">Comentario</label>' +
+          '<label for="comentario">Comentário</label>' +
           '<textarea id="comentario" maxlength="500" ' +
             'placeholder="Conte como foi o atendimento para ajudar outros clientes."></textarea>' +
         '</div>' +
-        '<p style="font-size:13px;color:var(--texto-3)">A avaliacao e publica e unica para cada servico.</p>',
+        '<p style="font-size:13px;color:var(--texto-3)">A avaliação é pública e única para cada serviço.</p>',
 
       aoConfirmar: function (fundo) {
         var marcada = fundo.querySelector('input[name="nota"]:checked');
         executar(s.id, 'avaliar', {
           nota: Number(marcada.value),
           comentario: fundo.querySelector('#comentario').value.trim()
-        }, 'Avaliacao enviada. Obrigado!');
+        }, 'Avaliação enviada. Obrigado!');
       }
     });
   }

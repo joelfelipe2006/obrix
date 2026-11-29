@@ -36,7 +36,7 @@
 
   function semConexao() {
     return ErroApi('SEM_CONEXAO',
-      'Nao foi possivel conectar ao servidor. Verifique sua conexao e tente de novo.');
+      'Não foi possível conectar ao servidor. Verifique sua conexão e tente de novo.');
   }
 
   function naoServidoPorHttp() {
@@ -70,11 +70,11 @@
         if (resposta.ok) return dados;
 
         if (resposta.status === 401) {
-          throw ErroApi('NAO_AUTENTICADO', 'Faca login para continuar.');
+          throw ErroApi('NAO_AUTENTICADO', 'Faça login para continuar.');
         }
         throw ErroApi(
           (dados && dados.codigo) || 'ERRO_' + resposta.status,
-          (dados && dados.mensagem) || 'Nao foi possivel completar a operacao.',
+          (dados && dados.mensagem) || 'Não foi possível completar a operação.',
           dados && dados.campos
         );
       });
@@ -160,8 +160,8 @@
    * Nao traz o valor do profissional: o cliente le este texto no historico.
    */
   function motivoDivergencia(valorPago) {
-    return 'Divergencia de valor: o valor informado pelo cliente (' + reais(valorPago) +
-           ') nao confere com o registrado pelo profissional.';
+    return 'Divergência de valor: o valor informado pelo cliente (' + reais(valorPago) +
+           ') não confere com o registrado pelo profissional.';
   }
 
   function parametroPagina(pagina) {

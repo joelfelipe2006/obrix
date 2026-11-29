@@ -25,7 +25,7 @@
     document.getElementById('telefone').value = conta.telefone || '';
     document.getElementById('versao-termos').textContent = conta.termosVersao || '1.0';
     document.getElementById('estado-email').textContent =
-      conta.emailVerificado ? 'E-mail verificado.' : 'E-mail ainda nao verificado.';
+      conta.emailVerificado ? 'E-mail verificado.' : 'E-mail ainda não verificado.';
 
     if (conta.perfil !== 'PRESTADOR') return;
 
@@ -58,7 +58,7 @@
       var categoriaIds = [].concat(d.categoriaIds || []).filter(Boolean).map(Number);
       var regiaoIds = [].concat(d.regiaoIds || []).filter(Boolean).map(Number);
       if (!categoriaIds.length) erros.push({ campo: 'categoriaIds', mensagem: 'Mantenha ao menos uma categoria ativa.' });
-      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Mantenha ao menos uma regiao ativa.' });
+      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Mantenha ao menos uma região ativa.' });
       dados.descricaoProfissional = d.descricaoProfissional;
       dados.categoriaIds = categoriaIds;
       dados.regiaoIds = regiaoIds;
@@ -94,15 +94,15 @@
         titulo: 'Desativar conta',
         rotuloConfirmar: 'Desativar',
         classeConfirmar: 'btn-perigo',
-        corpo: '<p>Voce sai da conta agora. Seu perfil sai dos resultados de busca e voce ' +
-               'para de receber solicitacoes.</p>' +
+        corpo: '<p>Você sai da conta agora. Seu perfil sai dos resultados de busca e você ' +
+               'para de receber solicitações.</p>' +
                '<p style="margin-top:10px">Para reativar, basta entrar de novo com seu e-mail e senha: ' +
                'a conta volta a ficar ativa na hora e seu perfil reaparece na busca.</p>',
         aoConfirmar: function () {
           // O servidor encerra a sessao ao desativar: a pessoa sai e volta ao inicio.
           Api.desativarConta()
             .then(function () {
-              UI.toast('Conta desativada. Voce saiu; para reativar, basta entrar de novo.', 'ok');
+              UI.toast('Conta desativada. Você saiu; para reativar, basta entrar de novo.', 'ok');
               setTimeout(function () { window.location.href = 'index.html'; }, 1500);
             })
             .catch(UI.erro);
@@ -116,19 +116,19 @@
         rotuloConfirmar: 'Excluir definitivamente',
         classeConfirmar: 'btn-perigo',
         corpo:
-          '<p>A exclusao e <strong>anonimizacao</strong>, nao apagamento.</p>' +
+          '<p>A exclusão é <strong>anonimização</strong>, não apagamento.</p>' +
           '<ul class="lista-efeitos" style="margin-top:10px;padding-left:18px;color:var(--texto-2)">' +
-            '<li>Seus dados pessoais sao anonimizados em ate 30 dias.</li>' +
-            '<li>O historico dos servicos e as cobrancas permanecem, sem identificar voce.</li>' +
+            '<li>Seus dados pessoais são anonimizados em até 30 dias.</li>' +
+            '<li>O histórico dos serviços e as cobranças permanecem, sem identificar você.</li>' +
             '<li>A conta deixa de autenticar imediatamente.</li>' +
           '</ul>' +
           '<p style="margin-top:10px;font-size:13.5px;color:var(--texto-3)">' +
-            'Apagar de verdade quebraria o historico da outra parte da transacao.</p>',
+            'Apagar de verdade quebraria o histórico da outra parte da transação.</p>',
         aoConfirmar: function () {
           Api.excluirConta()
             .then(function () { return Api.sair(); })
             .then(function () {
-              UI.toast('Solicitacao de exclusao registrada. Voce saiu da sua conta.', 'ok');
+              UI.toast('Solicitação de exclusão registrada. Você saiu da sua conta.', 'ok');
               setTimeout(function () { window.location.href = 'index.html'; }, 1200);
             })
             .catch(UI.erro);

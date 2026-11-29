@@ -78,9 +78,9 @@
     var botao = form.querySelector('button[type="submit"]');
 
     if (UI.mostrarErros(form, UI.obrigatoriosVazios(form, {
-      descricao: 'Descreva o que voce precisa.',
-      logradouro: 'Informe a rua onde o servico sera feito.',
-      numero: 'Informe o numero.'
+      descricao: 'Descreva o que você precisa.',
+      logradouro: 'Informe a rua onde o serviço será feito.',
+      numero: 'Informe o número.'
     }))) return;
 
     UI.ocupado(botao, true, 'Enviando...');
@@ -96,7 +96,7 @@
         bairro: d.bairro, cidade: d.cidade, estado: 'GO'
       }
     }).then(function () {
-      UI.toast('Solicitacao enviada. O profissional vai responder em breve.', 'ok');
+      UI.toast('Solicitação enviada. O profissional vai responder em breve.', 'ok');
       setTimeout(function () { window.location.href = 'painel-cliente.html'; }, 900);
     }).catch(function (e) {
       UI.ocupado(botao, false);
