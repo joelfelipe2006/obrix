@@ -322,8 +322,8 @@
           UI.escapar(s.cliente ? s.cliente.nome : '') + '</p>' +
         '<div class="campo" style="margin-top:14px">' +
           '<label for="valor-final">Valor do serviço — obrigatório</label>' +
-          '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" required aria-required="true" ' +
-            'value="' + (s.valorFinal || '') + '" placeholder="0,00">' +
+          '<input type="text" inputmode="decimal" autocomplete="off" id="valor-final" name="valorFinal" required aria-required="true" ' +
+            'value="' + (s.valorFinal ? UI.moeda(s.valorFinal).replace('R$ ', '') : '') + '" placeholder="0,00">' +
           '<span class="ajuda">É sobre este valor que a comissão de ' +
             UI.percentual(regras.percentualComissao) + ' será calculada.</span>' +
         '</div>' +
@@ -335,9 +335,9 @@
           'a confirmação automática deixa de valer para este serviço.</p>' +
         '</div>',
       aoConfirmar: function (fundo) {
-        var valor = Number(fundo.querySelector('#valor-final').value);
+        var valor = UI.lerValor(fundo.querySelector('#valor-final').value);
         if (!valor || valor <= 0) {
-          UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero.' }]);
+          UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero. Exemplo: 280,50.' }]);
           return false;
         }
         return Api.acao(s.id, 'concluir', { valorFinal: valor });

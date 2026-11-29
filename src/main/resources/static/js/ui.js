@@ -17,6 +17,21 @@
     return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   };
 
+  /**
+   * Le um valor digitado em reais: "280,50", "1.500,50", "R$ 280" ou "280.50".
+   * Ponto seguido de exatamente tres digitos e separador de milhar, como se
+   * escreve no Brasil: "1.500" e mil e quinhentos. Devolve NaN no que nao for
+   * um valor com ate dois centavos, em vez de adivinhar.
+   */
+  UI.lerValor = function (texto) {
+    var t = String(texto === null || texto === undefined ? '' : texto)
+      .replace(/^\s*R\$/i, '').trim();
+    if (/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(t)) {
+      return Number(t.replace(/\./g, '').replace(',', '.'));
+    }
+    return /^\d+\.\d{1,2}$/.test(t) ? Number(t) : NaN;
+  };
+
   /** 10 -> "10%", 12.5 -> "12,5%". */
   UI.percentual = function (valor) {
     var n = Number(valor);
@@ -603,6 +618,44 @@
     if (atual !== lista && lista.contains(atual)) lista.focus({ preventScroll: true });
   };
 
+  /* ------------------------------------------------------------ mascaras */
+
+  /* Nenhuma mascara termina em pontuacao: apagar a ultima letra sempre avanca. */
+  UI.MASCARAS = {
+    /** "(62) 3000-0000" ou "(62) 90000-0000". */
+    telefone: function (texto) {
+      var d = String(texto).replace(/\D/g, '');
+      if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2); // codigo do pais, do preenchimento automatico
+      d = d.slice(0, 11);
+      if (d.length < 3) return d;
+      var fim = d.length > 10 ? 7 : 6;
+      return '(' + d.slice(0, 2) + ') ' + d.slice(2, fim) + (d.length > fim ? '-' + d.slice(fim) : '');
+    },
+    /** "74000-000". */
+    cep: function (texto) {
+      var d = String(texto).replace(/\D/g, '').slice(0, 8);
+      return d.slice(0, 5) + (d.length > 5 ? '-' + d.slice(5) : '');
+    }
+  };
+
+  /**
+   * Aplica a mascara dos campos com data-mascara. Durante a digitacao, so com o
+   * cursor no fim: corrigindo um numero no meio, o cursor pularia. Ao sair do
+   * campo, o valor inteiro e acertado.
+   */
+  function ligarMascaras() {
+    function aplicar(ev) {
+      var campo = ev.target;
+      var mascara = campo.dataset && UI.MASCARAS[campo.dataset.mascara];
+      if (!mascara) return;
+      if (ev.type === 'input' && campo.selectionStart !== campo.value.length) return;
+      var novo = mascara(campo.value);
+      if (novo !== campo.value) campo.value = novo;
+    }
+    document.addEventListener('input', aplicar);
+    document.addEventListener('change', aplicar);
+  }
+
   /* --------------------------------------------------------- formularios */
 
   UI.lerFormulario = function (form) {
@@ -717,6 +770,7 @@
   UI.iniciarPagina = function (opcoes) {
     opcoes = opcoes || {};
     areaDeAvisos();
+    ligarMascaras();
     return global.Api.iniciar().catch(function (e) {
       // Sem conexao com a API: faixa fixa no topo, e a pagina para por aqui.
       // A rejeicao segue adiante, mas marcada, para o UI.erro nao repetir a mensagem.

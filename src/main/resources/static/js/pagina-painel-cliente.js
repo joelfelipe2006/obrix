@@ -217,7 +217,7 @@
         // valor do profissional. E isso que fecha a brecha de subdeclaracao.
         '<div class="campo" style="margin-top:16px">' +
           '<label for="valor-pago">Quanto você pagou pelo serviço? — obrigatório</label>' +
-          '<input type="number" id="valor-pago" name="valorPago" min="0.01" step="0.01" required aria-required="true" ' +
+          '<input type="text" inputmode="decimal" autocomplete="off" id="valor-pago" name="valorPago" required aria-required="true" ' +
             'placeholder="0,00">' +
           '<span class="ajuda">Informe o valor que você pagou. Se for diferente do valor ' +
             'registrado pelo profissional, a conclusão volta para ele revisar e nenhuma ' +
@@ -244,10 +244,10 @@
 
       aoConfirmar: function (fundo) {
         var campo = fundo.querySelector('#valor-pago');
-        var valorPago = Number(campo.value);
-        var invalido = !campo.value || !(valorPago > 0);
+        var valorPago = UI.lerValor(campo.value);
+        var invalido = !(valorPago > 0); // NaN tambem cai aqui
         if (UI.mostrarErros(fundo, invalido
-          ? [{ campo: 'valorPago', mensagem: 'Informe quanto você pagou, com valor maior que zero.' }]
+          ? [{ campo: 'valorPago', mensagem: 'Informe quanto você pagou, com valor maior que zero. Exemplo: 280,50.' }]
           : [])) return false;
         // O resultado depende do valor: igual conclui, diferente contesta.
         return Api.acao(s.id, 'confirmar', { valorPago: valorPago });

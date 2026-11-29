@@ -53,7 +53,7 @@
         </div>
         <div class="campo">
           <label for="telefone">Telefone <span class="obrigatorio" aria-hidden="true">*</span></label>
-          <input type="text" id="telefone" name="telefone" autocomplete="tel" required aria-required="true" placeholder="(62) 90000-0000">
+          <input type="tel" id="telefone" data-mascara="telefone" name="telefone" autocomplete="tel" required aria-required="true" placeholder="(62) 90000-0000">
         </div>
       </div>
       <div class="campo">
@@ -69,7 +69,7 @@
           <div class="linha-campos duas">
             <div class="campo">
               <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
-              <input type="text" id="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
+              <input type="text" inputmode="numeric" id="cep" data-mascara="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
             </div>
             <div class="campo">
               <label for="numero">Número <span class="obrigatorio" aria-hidden="true">*</span></label>
