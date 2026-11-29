@@ -59,7 +59,7 @@
         <div class="linha-campos duas">
           <div class="campo">
             <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
-            <input type="text" id="cep" name="cep" required aria-required="true" placeholder="00000-000">
+            <input type="text" id="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
           </div>
           <div class="campo">
             <label for="numero">Numero <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -68,16 +68,16 @@
         </div>
         <div class="campo">
           <label for="logradouro">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
-          <input type="text" id="logradouro" name="logradouro" required aria-required="true">
+          <input type="text" id="logradouro" name="logradouro" autocomplete="address-line1" required aria-required="true">
         </div>
         <div class="linha-campos duas">
           <div class="campo">
             <label for="cidade">Cidade</label>
-            <input type="text" id="cidade" name="cidade" readonly>
+            <input type="text" id="cidade" name="cidade" autocomplete="address-level2" readonly>
           </div>
           <div class="campo">
             <label for="bairro">Bairro</label>
-            <input type="text" id="bairro" name="bairro" readonly>
+            <input type="text" id="bairro" name="bairro" autocomplete="address-level3" readonly>
           </div>
         </div>
       </fieldset>

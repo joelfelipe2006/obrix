@@ -53,7 +53,7 @@
         </div>
         <div class="campo">
           <label for="telefone">Telefone <span class="obrigatorio" aria-hidden="true">*</span></label>
-          <input type="text" id="telefone" name="telefone" required aria-required="true" placeholder="(62) 90000-0000">
+          <input type="text" id="telefone" name="telefone" autocomplete="tel" required aria-required="true" placeholder="(62) 90000-0000">
         </div>
       </div>
       <div class="campo">
@@ -69,7 +69,7 @@
           <div class="linha-campos duas">
             <div class="campo">
               <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
-              <input type="text" id="cep" name="cep" required aria-required="true" placeholder="00000-000">
+              <input type="text" id="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
             </div>
             <div class="campo">
               <label for="numero">Numero <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -78,16 +78,16 @@
           </div>
           <div class="campo">
             <label for="logradouro">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
-            <input type="text" id="logradouro" name="logradouro" required aria-required="true">
+            <input type="text" id="logradouro" name="logradouro" autocomplete="address-line1" required aria-required="true">
           </div>
           <div class="linha-campos duas">
             <div class="campo">
               <label for="cidade">Cidade <span class="obrigatorio" aria-hidden="true">*</span></label>
-              <input type="text" id="cidade" name="cidade" required aria-required="true" value="Goiania">
+              <input type="text" id="cidade" name="cidade" autocomplete="address-level2" required aria-required="true" value="Goiania">
             </div>
             <div class="campo">
               <label for="bairro">Bairro <span class="obrigatorio" aria-hidden="true">*</span></label>
-              <input type="text" id="bairro" name="bairro" required aria-required="true">
+              <input type="text" id="bairro" name="bairro" autocomplete="address-level3" required aria-required="true">
             </div>
           </div>
         </fieldset>
