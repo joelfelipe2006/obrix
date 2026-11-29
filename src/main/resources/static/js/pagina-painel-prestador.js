@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var lista, abas, indicadores, filtroAtual = 'pendentes';
+  var lista, abas, indicadores, filtroAtual = 'aguardando';
   var solicitacoes = [], extrato = null;
   // Paginacao: ultima pagina carregada de cada lista e se a API tem mais.
   var paginaSolicitacoes = 0, temMaisSolicitacoes = false;
@@ -13,11 +13,12 @@
   var regras = null;
 
   var GRUPOS = {
-    pendentes:  function (s) { return s.status === 'SOLICITADA'; },
+    // O que depende do profissional: responder um pedido ou rever uma contestacao.
+    aguardando: function (s) { return ['SOLICITADA', 'CONTESTADA'].indexOf(s.status) !== -1; },
     andamento:  function (s) {
-      return ['ACEITA', 'EM_EXECUCAO', 'AGUARDANDO_CONFIRMACAO', 'CONTESTADA'].indexOf(s.status) !== -1;
+      return ['ACEITA', 'EM_EXECUCAO', 'AGUARDANDO_CONFIRMACAO'].indexOf(s.status) !== -1;
     },
-    concluidos: function (s) { return s.status === 'CONCLUIDA'; }
+    concluidas: function (s) { return s.status === 'CONCLUIDA'; }
   };
 
   UI.iniciarPagina({ exigeSessao: true, perfil: 'PRESTADOR' }).then(function (inicio) {
@@ -105,9 +106,9 @@
 
   function desenhar() {
     UI.segurarFoco(lista);
-    var pendentes = solicitacoes.filter(GRUPOS.pendentes).length;
-    abas.querySelector('[data-filtro="pendentes"]').innerHTML =
-      'Solicitações' + (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
+    var pendentes = solicitacoes.filter(GRUPOS.aguardando).length;
+    abas.querySelector('[data-filtro="aguardando"]').innerHTML =
+      'Aguardando você' + (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
 
     if (filtroAtual === 'extrato') { desenharExtrato(); return; }
 
@@ -124,7 +125,7 @@
     var valor = '';
     if (s.valorFinal !== null && s.valorFinal !== undefined) {
       valor = '<div class="valor-bloco">' +
-                '<div class="valor-rotulo">Valor acordado</div>' +
+                '<div class="valor-rotulo">Valor do serviço</div>' +
                 '<div class="valor-numero">' + UI.moeda(s.valorFinal) + '</div>' +
                 (s.status === 'AGUARDANDO_CONFIRMACAO' && s.prazoConfirmacao
                   ? '<div class="nota">Cliente tem até ' + UI.escapar(s.prazoConfirmacao) +
@@ -181,7 +182,7 @@
                  : acao === 'cancelar' ? 'btn-perigo'
                  : acao === 'iniciar' ? 'btn-escuro' : 'btn-secundario';
       var rotulo = { aceitar: 'Aceitar', recusar: 'Recusar', iniciar: 'Iniciar execução',
-                     concluir: 'Registrar conclusão', cancelar: 'Cancelar' }[acao] || acao;
+                     concluir: 'Registrar conclusão', cancelar: 'Cancelar solicitação' }[acao] || acao;
       return '<button type="button" class="btn ' + classe + '" ' +
              'data-acao="' + acao + '" data-id="' + s.id + '">' + rotulo + '</button>';
     }).join('');
@@ -320,7 +321,7 @@
         '<p class="painel-apoio" style="margin-top:6px">' +
           UI.escapar(s.cliente ? s.cliente.nome : '') + '</p>' +
         '<div class="campo" style="margin-top:14px">' +
-          '<label for="valor-final">Valor final acordado — obrigatório</label>' +
+          '<label for="valor-final">Valor do serviço — obrigatório</label>' +
           '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" required aria-required="true" ' +
             'value="' + (s.valorFinal || '') + '" placeholder="0,00">' +
           '<span class="ajuda">É sobre este valor que a comissão de ' +

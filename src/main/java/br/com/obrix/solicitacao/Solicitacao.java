@@ -179,7 +179,7 @@ public class Solicitacao {
     public void registrarConclusao(BigDecimal valorFinal) {
         if (valorFinal == null || valorFinal.signum() <= 0) {
             throw new br.com.obrix.shared.RegraDeNegocioException(
-                    "VALOR_INVALIDO", "O valor final deve ser maior que zero.");
+                    "VALOR_INVALIDO", "O valor do serviço deve ser maior que zero.");
         }
         this.valorFinal = valorFinal;
         this.dataRegistroConclusao = LocalDateTime.now();

@@ -656,7 +656,7 @@
         case 'concluir':
           exigirPrestador(ehPrestador);
           if (!corpo.valorFinal || Number(corpo.valorFinal) <= 0) {
-            throw erro('VALOR_INVALIDO', 'O valor final deve ser maior que zero.');
+            throw erro('VALOR_INVALIDO', 'O valor do serviço deve ser maior que zero.');
           }
           s.valorFinal = Number(corpo.valorFinal);
           s.dataRegistroConclusao = dataHora(new Date());
