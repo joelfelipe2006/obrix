@@ -343,10 +343,10 @@
       corpo:
         '<p class="painel-apoio">' + UI.escapar(s.prestador.nome) + ' &middot; ' +
           UI.escapar(s.descricao) + '</p>' +
-        '<div class="campo" style="margin-top:14px">' +
-          '<label>Sua nota</label>' +
+        '<fieldset class="campo" style="margin-top:14px">' +
+          '<legend>Sua nota</legend>' +
           '<div class="caixa-selecao" id="notas">' + estrelas + '</div>' +
-        '</div>' +
+        '</fieldset>' +
         '<div class="campo">' +
           '<label for="comentario">Comentario</label>' +
           '<textarea id="comentario" maxlength="500" ' +
