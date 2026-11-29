@@ -247,6 +247,8 @@ img, svg { max-width: 100%; }
    5. Formularios
    -------------------------------------------------------------------------- */
 .campo { display: grid; gap: 6px; margin-bottom: var(--e4); }
+/* Sem isto, o display acima anula o hidden: o CPF aparecia na conta do cliente. */
+.campo[hidden] { display: none; }
 .campo > label, .campo > legend {
   font-size: 12px; font-weight: 600; letter-spacing: .06em;
   text-transform: uppercase; color: var(--texto-3);
