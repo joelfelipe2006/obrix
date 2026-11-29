@@ -52,20 +52,20 @@
     var botao = form.querySelector('button[type="submit"]');
 
     var dados = { nome: d.nome, telefone: d.telefone };
+    var erros = UI.obrigatoriosVazios(form);
 
     if (conta.perfil === 'PRESTADOR') {
       var categoriaIds = [].concat(d.categoriaIds || []).filter(Boolean).map(Number);
       var regiaoIds = [].concat(d.regiaoIds || []).filter(Boolean).map(Number);
-      if (!categoriaIds.length || !regiaoIds.length) {
-        UI.toast('Mantenha ao menos uma categoria e uma regiao ativas.', 'erro');
-        return;
-      }
+      if (!categoriaIds.length) erros.push({ campo: 'categoriaIds', mensagem: 'Mantenha ao menos uma categoria ativa.' });
+      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Mantenha ao menos uma regiao ativa.' });
       dados.descricaoProfissional = d.descricaoProfissional;
       dados.categoriaIds = categoriaIds;
       dados.regiaoIds = regiaoIds;
     } else {
       dados.endereco = conta.endereco;
     }
+    if (UI.mostrarErros(form, erros)) return;
 
     UI.ocupado(botao, true, 'Salvando...');
     Api.atualizarConta(dados)

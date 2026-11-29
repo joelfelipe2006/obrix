@@ -33,6 +33,9 @@
     @media (min-width: 880px) {
       .busca { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; }
       .busca .campo { margin-bottom: 0; }
+      /* Com uma mensagem de erro embaixo de um campo, alinhar pela base o subiria. */
+      .busca:has(.invalido) { align-items: start; }
+      .busca:has(.invalido) .btn { margin-top: 26px; }
     }
     .heroi-nota {
       display: flex; align-items: center; gap: var(--e2);

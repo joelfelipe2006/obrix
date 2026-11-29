@@ -67,25 +67,25 @@
           <div class="linha-campos duas">
             <div class="campo">
               <label for="cep">CEP</label>
-              <input type="text" id="cep" name="cep" placeholder="00000-000">
+              <input type="text" id="cep" name="cep" required placeholder="00000-000">
             </div>
             <div class="campo">
               <label for="numero">Numero</label>
-              <input type="text" id="numero" name="numero">
+              <input type="text" id="numero" name="numero" required>
             </div>
           </div>
           <div class="campo">
             <label for="logradouro">Rua</label>
-            <input type="text" id="logradouro" name="logradouro">
+            <input type="text" id="logradouro" name="logradouro" required>
           </div>
           <div class="linha-campos duas">
             <div class="campo">
               <label for="cidade">Cidade</label>
-              <input type="text" id="cidade" name="cidade" value="Goiania">
+              <input type="text" id="cidade" name="cidade" required value="Goiania">
             </div>
             <div class="campo">
               <label for="bairro">Bairro</label>
-              <input type="text" id="bairro" name="bairro">
+              <input type="text" id="bairro" name="bairro" required>
             </div>
           </div>
         </fieldset>
@@ -95,7 +95,7 @@
       <div data-bloco="prestador" hidden>
         <div class="campo">
           <label for="cpf">CPF</label>
-          <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00">
+          <input type="text" id="cpf" name="cpf" required placeholder="000.000.000-00">
           <span class="ajuda">O CPF e pedido somente ao profissional, por ser quem recebe a cobranca de comissao.</span>
         </div>
         <div class="campo">
@@ -118,7 +118,7 @@
       <div class="campo" style="margin-top:16px">
         <label class="visualmente-oculto" for="aceite">Termos</label>
         <div class="caixa-selecao">
-          <label><input type="checkbox" id="aceite" name="aceiteTermos" value="true">
+          <label><input type="checkbox" id="aceite" name="aceiteTermos" value="true" required>
             Li e aceito os termos de uso e a politica de privacidade</label>
         </div>
       </div>

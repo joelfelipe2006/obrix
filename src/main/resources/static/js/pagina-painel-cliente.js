@@ -214,7 +214,7 @@
         // valor do profissional. E isso que fecha a brecha de subdeclaracao.
         '<div class="campo" style="margin-top:16px">' +
           '<label for="valor-pago">Quanto você pagou pelo serviço?</label>' +
-          '<input type="number" id="valor-pago" min="0.01" step="0.01" required ' +
+          '<input type="number" id="valor-pago" name="valorPago" min="0.01" step="0.01" required ' +
             'placeholder="0,00">' +
           '<span class="ajuda">Informe o valor que você pagou. Se for diferente do valor ' +
             'registrado pelo profissional, a conclusão volta para ele revisar e nenhuma ' +
@@ -242,11 +242,10 @@
       aoConfirmar: function (fundo) {
         var campo = fundo.querySelector('#valor-pago');
         var valorPago = Number(campo.value);
-        if (!campo.value || !(valorPago > 0)) {
-          UI.toast('Informe quanto voce pagou, com valor maior que zero.', 'erro');
-          campo.focus();
-          return false;
-        }
+        var invalido = !campo.value || !(valorPago > 0);
+        if (UI.mostrarErros(fundo, invalido
+          ? [{ campo: 'valorPago', mensagem: 'Informe quanto voce pagou, com valor maior que zero.' }]
+          : [])) return false;
         // O resultado depende do valor: igual conclui, diferente contesta.
         Api.acao(s.id, 'confirmar', { valorPago: valorPago })
           .then(function (r) {
@@ -278,7 +277,7 @@
         '</div>' +
         '<div class="campo" style="margin-top:16px">' +
           '<label for="motivo-contestacao">Motivo da contestacao — obrigatorio</label>' +
-          '<textarea id="motivo-contestacao" maxlength="500" ' +
+          '<textarea id="motivo-contestacao" name="motivo" maxlength="500" ' +
             'placeholder="Descreva o que nao corresponde ao combinado."></textarea>' +
         '</div>' +
         '<div class="aviso aviso-alerta" style="display:block">' +
@@ -296,7 +295,7 @@
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-contestacao').value.trim();
         if (!motivo) {
-          UI.toast('O motivo e obrigatorio para contestar.', 'erro');
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'O motivo e obrigatorio para contestar.' }]);
           return false;
         }
         executar(s.id, 'contestar', { motivo: motivo },
@@ -317,11 +316,14 @@
         'nao comecou.</p>' +
         '<div class="campo" style="margin-top:12px">' +
           '<label for="motivo-cancelamento">Motivo — obrigatorio</label>' +
-          '<textarea id="motivo-cancelamento" maxlength="500"></textarea>' +
+          '<textarea id="motivo-cancelamento" name="motivo" maxlength="500"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-cancelamento').value.trim();
-        if (!motivo) { UI.toast('Informe o motivo do cancelamento.', 'erro'); return false; }
+        if (!motivo) {
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo do cancelamento.' }]);
+          return false;
+        }
         executar(s.id, 'cancelar', { motivo: motivo }, 'Solicitacao cancelada.');
       }
     });

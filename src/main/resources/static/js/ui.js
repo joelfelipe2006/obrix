@@ -364,24 +364,82 @@
     return dados;
   };
 
+  /**
+   * Mostra o erro junto do campo e o liga a ele: aria-invalid diz que ha erro,
+   * e aria-describedby faz o leitor de tela ler a mensagem com o campo. Num
+   * grupo de caixas de selecao (mesmo name), vale para todas.
+   */
   UI.marcarErro = function (form, nome, mensagem) {
-    var campo = form.querySelector('[name="' + nome + '"]');
-    if (!campo) return;
-    var envolvente = campo.closest('.campo');
+    var campos = form.querySelectorAll('[name="' + nome + '"]');
+    if (!campos.length) return;
+    var envolvente = campos[0].closest('.campo, fieldset');
     if (!envolvente) return;
     envolvente.classList.add('invalido');
     var alvo = envolvente.querySelector('.erro');
     if (!alvo) {
       alvo = document.createElement('span');
       alvo.className = 'erro';
+      alvo.id = 'erro-' + nome;
       envolvente.appendChild(alvo);
     }
     alvo.textContent = mensagem;
+    campos.forEach(function (campo) {
+      campo.setAttribute('aria-invalid', 'true');
+      definirDescricoes(campo, descricoesSem(campo, alvo.id).concat(alvo.id));
+    });
   };
 
   UI.limparErros = function (form) {
-    form.querySelectorAll('.campo.invalido').forEach(function (c) { c.classList.remove('invalido'); });
-    form.querySelectorAll('.campo .erro').forEach(function (e) { e.remove(); });
+    form.querySelectorAll('.erro').forEach(function (erro) {
+      form.querySelectorAll('[aria-invalid="true"]').forEach(function (campo) {
+        definirDescricoes(campo, descricoesSem(campo, erro.id));
+      });
+      erro.remove();
+    });
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (c) { c.removeAttribute('aria-invalid'); });
+    form.querySelectorAll('.invalido').forEach(function (c) { c.classList.remove('invalido'); });
+  };
+
+  /* O campo pode ja ter outra descricao (um texto de ajuda): ela e preservada. */
+  function descricoesSem(campo, id) {
+    return (campo.getAttribute('aria-describedby') || '').split(/\s+/)
+      .filter(function (d) { return d && d !== id; });
+  }
+
+  function definirDescricoes(campo, ids) {
+    if (ids.length) campo.setAttribute('aria-describedby', ids.join(' '));
+    else campo.removeAttribute('aria-describedby');
+  }
+
+  /**
+   * Campos obrigatorios vazios, no formato de UI.mostrarErros. A obrigacao vem
+   * do atributo required do HTML. Blocos escondidos (do outro perfil) e campos
+   * somente leitura nao contam: a pessoa nao tem como preenche-los.
+   */
+  UI.obrigatoriosVazios = function (form, mensagens) {
+    var erros = [];
+    form.querySelectorAll('[required]').forEach(function (campo) {
+      if (campo.readOnly || campo.closest('[hidden]')) return;
+      var vazio = campo.type === 'checkbox' ? !campo.checked : !campo.value.trim();
+      if (!vazio) return;
+      erros.push({
+        campo: campo.name,
+        mensagem: (mensagens && mensagens[campo.name]) || 'Preencha este campo.'
+      });
+    });
+    return erros;
+  };
+
+  /**
+   * Troca os erros do formulario pelos da lista [{ campo, mensagem }] e leva o
+   * foco ao primeiro campo invalido, na ordem da tela. Devolve true se ha erro.
+   */
+  UI.mostrarErros = function (form, erros) {
+    UI.limparErros(form);
+    erros.forEach(function (e) { UI.marcarErro(form, e.campo, e.mensagem); });
+    var primeiro = form.querySelector('[aria-invalid="true"]');
+    if (primeiro) primeiro.focus();
+    return erros.length > 0;
   };
 
   UI.ocupado = function (botao, ocupado, textoOcupado) {

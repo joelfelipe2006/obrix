@@ -279,11 +279,14 @@
         '<p class="painel-apoio">' + UI.escapar(s.descricao) + '</p>' +
         '<div class="campo" style="margin-top:12px">' +
           '<label for="motivo">Motivo — obrigatorio</label>' +
-          '<textarea id="motivo" maxlength="500"></textarea>' +
+          '<textarea id="motivo" name="motivo" maxlength="500"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo').value.trim();
-        if (!motivo) { UI.toast('Informe o motivo.', 'erro'); return false; }
+        if (!motivo) {
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo.' }]);
+          return false;
+        }
         executar(s.id, acao, { motivo: motivo }, mensagem);
       }
     });
@@ -300,7 +303,7 @@
           UI.escapar(s.cliente ? s.cliente.nome : '') + '</p>' +
         '<div class="campo" style="margin-top:14px">' +
           '<label for="valor-final">Valor final acordado</label>' +
-          '<input type="number" id="valor-final" min="0.01" step="0.01" ' +
+          '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" ' +
             'value="' + (s.valorFinal || '') + '" placeholder="0,00">' +
           '<span class="ajuda">E sobre este valor que a comissao de ' +
             UI.percentual(regras.percentualComissao) + ' sera calculada.</span>' +
@@ -315,7 +318,7 @@
       aoConfirmar: function (fundo) {
         var valor = Number(fundo.querySelector('#valor-final').value);
         if (!valor || valor <= 0) {
-          UI.toast('Informe um valor maior que zero.', 'erro');
+          UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero.' }]);
           return false;
         }
         executar(s.id, 'concluir', { valorFinal: valor },
