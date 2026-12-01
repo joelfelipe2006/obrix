@@ -73,19 +73,15 @@
 
   function enviar(evento) {
     evento.preventDefault();
-    UI.limparErros(form);
 
     var d = UI.lerFormulario(form);
     var botao = form.querySelector('button[type="submit"]');
 
-    if (!d.descricao || !d.descricao.trim()) {
-      UI.marcarErro(form, 'descricao', 'Descreva o que voce precisa.');
-      return;
-    }
-    if (!d.logradouro || !d.numero) {
-      UI.marcarErro(form, 'logradouro', 'Informe o endereco onde o servico sera feito.');
-      return;
-    }
+    if (UI.mostrarErros(form, UI.obrigatoriosVazios(form, {
+      descricao: 'Descreva o que voce precisa.',
+      logradouro: 'Informe a rua onde o servico sera feito.',
+      numero: 'Informe o numero.'
+    }))) return;
 
     UI.ocupado(botao, true, 'Enviando...');
 

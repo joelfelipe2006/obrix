@@ -33,6 +33,9 @@
     @media (min-width: 880px) {
       .busca { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; }
       .busca .campo { margin-bottom: 0; }
+      /* Com uma mensagem de erro embaixo de um campo, alinhar pela base o subiria. */
+      .busca:has(.invalido) { align-items: start; }
+      .busca:has(.invalido) .btn { margin-top: 26px; }
     }
     .heroi-nota {
       display: flex; align-items: center; gap: var(--e2);
@@ -62,10 +65,11 @@
   </style>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
 <header data-topo></header>
 
-<main>
+<main id="conteudo" tabindex="-1">
   <section class="heroi">
     <div class="container">
       <span class="heroi-selo">Servicos residenciais com seguranca</span>
@@ -74,8 +78,8 @@
 
       <form class="busca" id="form-busca" novalidate>
         <div class="campo">
-          <label for="categoria">Categoria</label>
-          <select id="categoria" name="categoriaId" required>
+          <label for="categoria">Categoria — obrigatória</label>
+          <select id="categoria" name="categoriaId" required aria-required="true">
             <option value="">Selecione uma categoria</option>
           </select>
         </div>

@@ -110,13 +110,13 @@ A cobertura do back-end é medida com o JaCoCo, ligado ao `mvn test`. Depois de
 `mvn clean test`, abra `target/site/jacoco/index.html` no navegador para ver o
 relatório por pacote, classe e linha.
 
-Resultados medidos em 25/11/2026:
+Resultados medidos em 28/11/2026:
 
 | Suíte | Casos | Aprovados | Cobertura de linhas |
 |---|---|---|---|
 | Back-end (JUnit 5, `mvn clean test`) | 159 | 159 | 88,3% (864/979) |
-| Front-end (`node --test`) | 24 | 24 | não medida¹ |
-| **Total** | **183** | **183** | — |
+| Front-end (`node --test`) | 74 | 74 | não medida¹ |
+| **Total** | **233** | **233** | — |
 
 Cobertura do back-end por pacote (`br.com.obrix.*`):
 
@@ -344,6 +344,7 @@ Anotados aqui porque são reais, e não para serem descobertos depois:
 
 ---
 
+<<<<<<< HEAD
 ## Interação humano-computador
 
 Os artefatos de IHC estão em [`docs/ihc/`](docs/ihc/), feitos a partir do sistema
@@ -359,6 +360,27 @@ implementado:
 
 Ainda não houve pesquisa com usuários: as personas são hipóteses, e a validação com o
 questionário SUS é a etapa seguinte.
+=======
+## Gerência de configuração
+
+O processo de gerência de configuração do projeto está em [`docs/mcs/`](docs/mcs/):
+
+- [Processo](docs/mcs/processo.md): fluxo de uma mudança, do Change Request à baseline,
+  política de branches, commits, testes de regressão e auditoria.
+- [CCB](docs/mcs/ccb.md): o comitê de controle de mudanças, papéis, regra de decisão e
+  registro das reuniões.
+- [Itens de configuração](docs/mcs/itens-de-configuracao.md): o que está sob controle,
+  com responsável e forma de versionamento.
+- [Change Requests](docs/mcs/change-requests.md): registro geral, com um arquivo por CR
+  em [`docs/mcs/cr/`](docs/mcs/cr/).
+- [Baselines](docs/mcs/baselines.md): versionamento semântico e as tags `v0.1.0`,
+  `v0.2.0` e `v0.3.0`.
+
+No GitHub, o repositório tem o modelo de issue **Change Request**, o modelo de pull
+request e o workflow **CI de regressão** (`.github/workflows/ci.yml`), que roda
+`mvn -B clean test` e `node --test` em todo pull request e em todo push na `main` e
+publica o relatório do JaCoCo como artifact.
+>>>>>>> origin/main
 
 ---
 

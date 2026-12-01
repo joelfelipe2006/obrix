@@ -78,21 +78,83 @@
 
   /* --------------------------------------------------------------- avisos */
 
-  UI.toast = function (mensagem, tipo) {
+  /** Tempo em tela dos avisos de sucesso. Os de erro so saem quando fechados. */
+  UI.TEMPO_AVISO = 10000;
+
+  /**
+   * Area dos avisos. A regiao de status existe antes do primeiro aviso, porque
+   * o leitor de tela so anuncia o que muda numa regiao que ele ja conhece.
+   * Os erros ficam fora dela: cada um tem o proprio role="alert".
+   */
+  function areaDeAvisos() {
     var area = document.querySelector('.avisos-flutuantes');
     if (!area) {
       area = document.createElement('div');
       area.className = 'avisos-flutuantes';
-      area.setAttribute('role', 'status');
-      area.setAttribute('aria-live', 'polite');
+      var status = document.createElement('div');
+      status.className = 'avisos-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      area.appendChild(status);
       document.body.appendChild(area);
     }
+    return area;
+  }
+
+  UI.toast = function (mensagem, tipo) {
+    var area = areaDeAvisos();
     var caixa = document.createElement('div');
     caixa.className = 'toast' + (tipo ? ' toast-' + tipo : '');
-    caixa.textContent = mensagem;
+
+    if (tipo !== 'erro') {
+      caixa.textContent = mensagem;
+      area.querySelector('.avisos-status').appendChild(caixa);
+      setTimeout(function () { caixa.remove(); }, UI.TEMPO_AVISO);
+      return;
+    }
+
+    // Como o erro nao some sozinho, repetir a mesma mensagem empilharia copias:
+    // a antiga sai, e a nova entra para ser anunciada de novo.
+    area.querySelectorAll('.toast-erro').forEach(function (antiga) {
+      if (antiga.querySelector('.toast-texto').textContent === mensagem) antiga.remove();
+    });
+
+    var texto = document.createElement('span');
+    texto.className = 'toast-texto';
+    texto.setAttribute('role', 'alert');
+    texto.textContent = mensagem;
+
+    var fechar = document.createElement('button');
+    fechar.className = 'toast-fechar';
+    fechar.setAttribute('type', 'button');
+    fechar.setAttribute('aria-label', 'Fechar aviso');
+    fechar.textContent = '×';
+
+    var origem = document.activeElement;
+    fechar.addEventListener('click', function () {
+      caixa.remove();
+      focarDepoisDoAviso(origem);
+    });
+
+    caixa.appendChild(texto);
+    caixa.appendChild(fechar);
     area.appendChild(caixa);
-    setTimeout(function () { caixa.remove(); }, 4200);
   };
+
+  /**
+   * O botao de fechar sai da pagina com o aviso e levaria o foco junto. O foco
+   * vai para o proximo aviso; sem outro, volta para onde estava quando o erro
+   * apareceu; se esse lugar nao existe mais, vai para o modal ou o conteudo.
+   */
+  function focarDepoisDoAviso(origem) {
+    var origemValida = origem && origem !== document.body &&
+      document.body.contains(origem) && !origem.closest('[inert]');
+    var alvo = document.querySelector('.toast-fechar') ||
+      (origemValida ? origem : null) ||
+      document.querySelector('.modal-fechar') ||
+      document.getElementById('conteudo');
+    if (alvo) alvo.focus();
+  }
 
   UI.erro = function (e) {
     if (e && e.jaExibido) return;
@@ -107,10 +169,6 @@
   /* ---------------------------------------------------------------- modal */
 
   /**
-   * Modal acessivel: fecha no Esc, devolve o foco ao elemento que o abriu e
-   * nao deixa o fundo rolar enquanto esta aberto.
-   */
-  /**
    * Botao "Carregar mais" para o fim de uma lista paginada. So aparece quando
    * a API disse que ha mais itens (temMais). A tela trata o clique pelo
    * atributo data-carregar-mais.
@@ -122,8 +180,19 @@
            '</div>';
   };
 
+  var FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled])';
+
+  /**
+   * Modal acessivel: prende o foco, deixa o resto da pagina inerte, fecha no
+   * Esc, devolve o foco ao elemento que o abriu e nao deixa o fundo rolar.
+   *
+   * A area de avisos fica de fora do inert e entra na volta do Tab: um erro
+   * pode aparecer por cima do modal, e so sai quando alguem o fecha.
+   */
   UI.abrirModal = function (opcoes) {
     var anterior = document.activeElement;
+    var avisos = areaDeAvisos();
 
     var fundo = document.createElement('div');
     fundo.className = 'modal-fundo';
@@ -142,21 +211,51 @@
         '</div>' +
       '</div>';
 
+    // So entra na lista o que este modal tornou inerte: ao fechar, o que ja
+    // estava inerte por outro motivo continua assim.
+    var inertes = Array.prototype.filter.call(document.body.children, function (el) {
+      return el !== avisos && !el.hasAttribute('inert');
+    });
+    inertes.forEach(function (el) { el.setAttribute('inert', ''); });
+
     document.body.appendChild(fundo);
     document.body.style.overflow = 'hidden';
 
     var primeiroCampo = fundo.querySelector('input, textarea, select');
+    if (primeiroCampo && primeiroCampo.type === 'radio') {
+      // Num grupo de opcoes, o foco comeca na que esta marcada.
+      primeiroCampo = fundo.querySelector('input[name="' + primeiroCampo.name + '"]:checked') || primeiroCampo;
+    }
     (primeiroCampo || fundo.querySelector('[data-acao="confirmar"]')).focus();
 
     function fechar() {
       document.removeEventListener('keydown', aoTeclar);
+      inertes.forEach(function (el) { el.removeAttribute('inert'); });
       fundo.remove();
       document.body.style.overflow = '';
+      // Depois de tirar o inert: elemento inerte nao recebe foco.
       if (anterior && anterior.focus) anterior.focus();
     }
 
-    function aoTeclar(ev) { if (ev.key === 'Escape') fechar(); }
+    function aoTeclar(ev) {
+      if (ev.key === 'Escape') fechar();
+      if (ev.key === 'Tab') prenderFoco(ev);
+    }
     document.addEventListener('keydown', aoTeclar);
+
+    /** So as pontas sao tratadas; no meio do caminho, o Tab e o do navegador. */
+    function prenderFoco(ev) {
+      // A area de avisos vem antes do modal na pagina, e a ordem aqui e a mesma.
+      var itens = Array.prototype.slice.call(avisos.querySelectorAll(FOCAVEIS))
+        .concat(Array.prototype.slice.call(fundo.querySelectorAll(FOCAVEIS)));
+      var atual = itens.indexOf(document.activeElement);
+      var ultimo = itens.length - 1;
+
+      if (ev.shiftKey ? atual <= 0 : atual === -1 || atual === ultimo) {
+        ev.preventDefault();
+        itens[ev.shiftKey ? ultimo : 0].focus();
+      }
+    }
 
     fundo.querySelector('.modal-fechar').addEventListener('click', fechar);
     fundo.querySelector('[data-acao="cancelar"]').addEventListener('click', fechar);
@@ -236,8 +335,13 @@
     faixa.querySelector('[data-tentar-de-novo]').addEventListener('click', function () {
       global.location.reload();
     });
-    document.body.insertBefore(faixa, document.body.firstChild);
+    inserirNoTopo(faixa);
   };
+
+  /** Acima do cabecalho, mas depois de "Pular para o conteudo", que e o primeiro no Tab. */
+  function inserirNoTopo(faixa) {
+    document.body.insertBefore(faixa, document.querySelector('[data-topo]') || document.body.firstChild);
+  }
 
   UI.montarFaixaDemo = function () {
     if (document.querySelector('.faixa-demo')) return;
@@ -247,7 +351,63 @@
       'rodando sem back-end, com um modulo local no navegador. ' +
       'Entre com <strong>ana@exemplo.com</strong> ou <strong>carlos@exemplo.com</strong>, ' +
       'senha <strong>obrix123</strong>.</div>';
-    document.body.insertBefore(faixa, document.body.firstChild);
+    inserirNoTopo(faixa);
+  };
+
+  /* ---------------------------------------------------------------- abas */
+
+  /**
+   * Liga um grupo de abas ao painel que elas filtram. So a aba selecionada
+   * entra na ordem do Tab; as setas, Home e End andam entre elas e ja trocam
+   * o filtro, porque os dados estao na tela e a troca e imediata.
+   */
+  UI.ligarAbas = function (grupo, painel, aoEscolher) {
+    var abas = Array.prototype.slice.call(grupo.querySelectorAll('[role="tab"]'));
+
+    function marcar(escolhida) {
+      abas.forEach(function (a) {
+        a.setAttribute('aria-selected', String(a === escolhida));
+        a.setAttribute('tabindex', a === escolhida ? '0' : '-1');
+      });
+      painel.setAttribute('aria-labelledby', escolhida.id);
+    }
+
+    function escolher(aba) {
+      marcar(aba);
+      aoEscolher(aba.dataset.filtro);
+    }
+
+    marcar(grupo.querySelector('[aria-selected="true"]'));
+
+    grupo.addEventListener('click', function (ev) {
+      var aba = ev.target.closest('[role="tab"]');
+      if (aba) escolher(aba);
+    });
+
+    grupo.addEventListener('keydown', function (ev) {
+      var i = abas.indexOf(ev.target.closest('[role="tab"]'));
+      var destinos = {
+        ArrowRight: (i + 1) % abas.length,
+        ArrowLeft: (i - 1 + abas.length) % abas.length,
+        Home: 0,
+        End: abas.length - 1
+      };
+      if (i === -1 || destinos[ev.key] === undefined) return;
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // atalhos do navegador, como Alt+seta
+      ev.preventDefault();
+      abas[destinos[ev.key]].focus();
+      escolher(abas[destinos[ev.key]]);
+    });
+  };
+
+  /**
+   * Chamar antes de redesenhar uma lista. Se o foco esta num botao que vai
+   * sair da tela, ele passa para a propria lista, em vez de voltar ao inicio
+   * da pagina.
+   */
+  UI.segurarFoco = function (lista) {
+    var atual = document.activeElement;
+    if (atual !== lista && lista.contains(atual)) lista.focus({ preventScroll: true });
   };
 
   /* --------------------------------------------------------- formularios */
@@ -265,24 +425,82 @@
     return dados;
   };
 
+  /**
+   * Mostra o erro junto do campo e o liga a ele: aria-invalid diz que ha erro,
+   * e aria-describedby faz o leitor de tela ler a mensagem com o campo. Num
+   * grupo de caixas de selecao (mesmo name), vale para todas.
+   */
   UI.marcarErro = function (form, nome, mensagem) {
-    var campo = form.querySelector('[name="' + nome + '"]');
-    if (!campo) return;
-    var envolvente = campo.closest('.campo');
+    var campos = form.querySelectorAll('[name="' + nome + '"]');
+    if (!campos.length) return;
+    var envolvente = campos[0].closest('.campo, fieldset');
     if (!envolvente) return;
     envolvente.classList.add('invalido');
     var alvo = envolvente.querySelector('.erro');
     if (!alvo) {
       alvo = document.createElement('span');
       alvo.className = 'erro';
+      alvo.id = 'erro-' + nome;
       envolvente.appendChild(alvo);
     }
     alvo.textContent = mensagem;
+    campos.forEach(function (campo) {
+      campo.setAttribute('aria-invalid', 'true');
+      definirDescricoes(campo, descricoesSem(campo, alvo.id).concat(alvo.id));
+    });
   };
 
   UI.limparErros = function (form) {
-    form.querySelectorAll('.campo.invalido').forEach(function (c) { c.classList.remove('invalido'); });
-    form.querySelectorAll('.campo .erro').forEach(function (e) { e.remove(); });
+    form.querySelectorAll('.erro').forEach(function (erro) {
+      form.querySelectorAll('[aria-invalid="true"]').forEach(function (campo) {
+        definirDescricoes(campo, descricoesSem(campo, erro.id));
+      });
+      erro.remove();
+    });
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (c) { c.removeAttribute('aria-invalid'); });
+    form.querySelectorAll('.invalido').forEach(function (c) { c.classList.remove('invalido'); });
+  };
+
+  /* O campo pode ja ter outra descricao (um texto de ajuda): ela e preservada. */
+  function descricoesSem(campo, id) {
+    return (campo.getAttribute('aria-describedby') || '').split(/\s+/)
+      .filter(function (d) { return d && d !== id; });
+  }
+
+  function definirDescricoes(campo, ids) {
+    if (ids.length) campo.setAttribute('aria-describedby', ids.join(' '));
+    else campo.removeAttribute('aria-describedby');
+  }
+
+  /**
+   * Campos obrigatorios vazios, no formato de UI.mostrarErros. A obrigacao vem
+   * do atributo required do HTML. Blocos escondidos (do outro perfil) e campos
+   * somente leitura nao contam: a pessoa nao tem como preenche-los.
+   */
+  UI.obrigatoriosVazios = function (form, mensagens) {
+    var erros = [];
+    form.querySelectorAll('[required]').forEach(function (campo) {
+      if (campo.readOnly || campo.closest('[hidden]')) return;
+      var vazio = campo.type === 'checkbox' ? !campo.checked : !campo.value.trim();
+      if (!vazio) return;
+      erros.push({
+        campo: campo.name,
+        mensagem: (mensagens && mensagens[campo.name]) || 'Preencha este campo.'
+      });
+    });
+    return erros;
+  };
+
+  /**
+   * Troca os erros do formulario pelos da lista [{ campo, mensagem }] e leva o
+   * foco ao primeiro campo invalido, na ordem da tela. Devolve true se ha erro.
+   */
+  UI.mostrarErros = function (form, erros) {
+    UI.limparErros(form);
+    erros.forEach(function (e) { UI.marcarErro(form, e.campo, e.mensagem); });
+    var primeiro = form.querySelector('[aria-invalid="true"]');
+    if (primeiro) primeiro.focus();
+    return erros.length > 0;
   };
 
   UI.ocupado = function (botao, ocupado, textoOcupado) {
@@ -305,6 +523,7 @@
    */
   UI.iniciarPagina = function (opcoes) {
     opcoes = opcoes || {};
+    areaDeAvisos();
     return global.Api.iniciar().catch(function (e) {
       // Sem conexao com a API: faixa fixa no topo, e a pagina para por aqui.
       // A rejeicao segue adiante, mas marcada, para o UI.erro nao repetir a mensagem.

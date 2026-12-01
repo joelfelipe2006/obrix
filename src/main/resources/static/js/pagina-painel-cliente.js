@@ -26,13 +26,8 @@
     lista = document.getElementById('lista');
     abas = document.getElementById('abas');
 
-    abas.addEventListener('click', function (ev) {
-      var botao = ev.target.closest('.aba');
-      if (!botao) return;
-      filtroAtual = botao.dataset.filtro;
-      abas.querySelectorAll('.aba').forEach(function (a) {
-        a.setAttribute('aria-selected', String(a === botao));
-      });
+    UI.ligarAbas(abas, lista, function (filtro) {
+      filtroAtual = filtro;
       desenhar();
     });
 
@@ -44,6 +39,7 @@
   }).catch(UI.erro);
 
   function carregar() {
+    UI.segurarFoco(lista);
     lista.innerHTML = '<p class="painel-apoio">Carregando...</p>';
     return Promise.all([Api.minhasSolicitacoes(0), regras || Api.regras()]).then(function (r) {
       var pagina = r[0];
@@ -67,6 +63,7 @@
   }
 
   function desenhar() {
+    UI.segurarFoco(lista);
     atualizarContadorDaAba();
 
     var filtradas = solicitacoes.filter(GRUPOS[filtroAtual]);
@@ -213,8 +210,8 @@
         // Campo vazio de proposito: o cliente informa o que pagou, sem copiar o
         // valor do profissional. E isso que fecha a brecha de subdeclaracao.
         '<div class="campo" style="margin-top:16px">' +
-          '<label for="valor-pago">Quanto você pagou pelo serviço?</label>' +
-          '<input type="number" id="valor-pago" min="0.01" step="0.01" required ' +
+          '<label for="valor-pago">Quanto você pagou pelo serviço? — obrigatório</label>' +
+          '<input type="number" id="valor-pago" name="valorPago" min="0.01" step="0.01" required aria-required="true" ' +
             'placeholder="0,00">' +
           '<span class="ajuda">Informe o valor que você pagou. Se for diferente do valor ' +
             'registrado pelo profissional, a conclusão volta para ele revisar e nenhuma ' +
@@ -242,11 +239,10 @@
       aoConfirmar: function (fundo) {
         var campo = fundo.querySelector('#valor-pago');
         var valorPago = Number(campo.value);
-        if (!campo.value || !(valorPago > 0)) {
-          UI.toast('Informe quanto voce pagou, com valor maior que zero.', 'erro');
-          campo.focus();
-          return false;
-        }
+        var invalido = !campo.value || !(valorPago > 0);
+        if (UI.mostrarErros(fundo, invalido
+          ? [{ campo: 'valorPago', mensagem: 'Informe quanto voce pagou, com valor maior que zero.' }]
+          : [])) return false;
         // O resultado depende do valor: igual conclui, diferente contesta.
         Api.acao(s.id, 'confirmar', { valorPago: valorPago })
           .then(function (r) {
@@ -278,7 +274,7 @@
         '</div>' +
         '<div class="campo" style="margin-top:16px">' +
           '<label for="motivo-contestacao">Motivo da contestacao — obrigatorio</label>' +
-          '<textarea id="motivo-contestacao" maxlength="500" ' +
+          '<textarea id="motivo-contestacao" name="motivo" maxlength="500" required aria-required="true" ' +
             'placeholder="Descreva o que nao corresponde ao combinado."></textarea>' +
         '</div>' +
         '<div class="aviso aviso-alerta" style="display:block">' +
@@ -296,7 +292,7 @@
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-contestacao').value.trim();
         if (!motivo) {
-          UI.toast('O motivo e obrigatorio para contestar.', 'erro');
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'O motivo e obrigatorio para contestar.' }]);
           return false;
         }
         executar(s.id, 'contestar', { motivo: motivo },
@@ -317,11 +313,14 @@
         'nao comecou.</p>' +
         '<div class="campo" style="margin-top:12px">' +
           '<label for="motivo-cancelamento">Motivo — obrigatorio</label>' +
-          '<textarea id="motivo-cancelamento" maxlength="500"></textarea>' +
+          '<textarea id="motivo-cancelamento" name="motivo" maxlength="500" required aria-required="true"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
         var motivo = fundo.querySelector('#motivo-cancelamento').value.trim();
-        if (!motivo) { UI.toast('Informe o motivo do cancelamento.', 'erro'); return false; }
+        if (!motivo) {
+          UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo do cancelamento.' }]);
+          return false;
+        }
         executar(s.id, 'cancelar', { motivo: motivo }, 'Solicitacao cancelada.');
       }
     });
@@ -341,10 +340,10 @@
       corpo:
         '<p class="painel-apoio">' + UI.escapar(s.prestador.nome) + ' &middot; ' +
           UI.escapar(s.descricao) + '</p>' +
-        '<div class="campo" style="margin-top:14px">' +
-          '<label>Sua nota</label>' +
+        '<fieldset class="campo" style="margin-top:14px">' +
+          '<legend>Sua nota</legend>' +
           '<div class="caixa-selecao" id="notas">' + estrelas + '</div>' +
-        '</div>' +
+        '</fieldset>' +
         '<div class="campo">' +
           '<label for="comentario">Comentario</label>' +
           '<textarea id="comentario" maxlength="500" ' +

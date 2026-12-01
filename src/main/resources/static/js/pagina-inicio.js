@@ -58,11 +58,9 @@
 
   function buscar(evento) {
     evento.preventDefault();
-    if (!selCategoria.value) {
-      UI.toast('Escolha uma categoria para buscar.', 'erro');
-      selCategoria.focus();
-      return;
-    }
+    if (UI.mostrarErros(form, UI.obrigatoriosVazios(form, {
+      categoriaId: 'Escolha uma categoria para buscar.'
+    }))) return;
     var destino = 'resultados.html?categoriaId=' + encodeURIComponent(selCategoria.value);
     if (selRegiao.value) destino += '&regiaoId=' + encodeURIComponent(selRegiao.value);
     window.location.href = destino;
