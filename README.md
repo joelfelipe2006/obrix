@@ -344,7 +344,6 @@ Anotados aqui porque são reais, e não para serem descobertos depois:
 
 ---
 
-<<<<<<< HEAD
 ## Interação humano-computador
 
 Os artefatos de IHC estão em [`docs/ihc/`](docs/ihc/), feitos a partir do sistema
@@ -360,7 +359,7 @@ implementado:
 
 Ainda não houve pesquisa com usuários: as personas são hipóteses, e a validação com o
 questionário SUS é a etapa seguinte.
-=======
+
 ## Gerência de configuração
 
 O processo de gerência de configuração do projeto está em [`docs/mcs/`](docs/mcs/):
@@ -380,7 +379,6 @@ No GitHub, o repositório tem o modelo de issue **Change Request**, o modelo de 
 request e o workflow **CI de regressão** (`.github/workflows/ci.yml`), que roda
 `mvn -B clean test` e `node --test` em todo pull request e em todo push na `main` e
 publica o relatório do JaCoCo como artifact.
->>>>>>> origin/main
 
 ---
 
