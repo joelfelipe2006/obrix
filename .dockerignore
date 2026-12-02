@@ -1,0 +1,31 @@
+# Saída de build
+target/
+
+# Controle de versão e documentação
+.git/
+.gitignore
+.github/
+docs/
+*.md
+
+# Dependências do Node
+node_modules/
+**/node_modules/
+
+# Arquivos de IDE e do sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Segredos, logs e dados locais nunca entram na imagem
+.env
+.env.*
+*.log
+data/
+
+# Arquivos de deploy que o build não usa
+Dockerfile
+.dockerignore
+docker-compose.yml
+render.yaml

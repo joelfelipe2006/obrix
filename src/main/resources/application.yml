@@ -19,7 +19,8 @@ spring:
       static-locations: classpath:/static/
 
 server:
-  port: 8080
+  # A hospedagem informa a porta em PORT; fora dela, vale 8080.
+  port: ${PORT:8080}
   servlet:
     # As mensagens tem acento: a resposta declara UTF-8, em vez de deixar cada
     # cliente adivinhar a codificacao.

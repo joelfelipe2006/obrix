@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Blueprint do Render. Sem o campo branch, o serviço usa a branch escolhida ao
+# criar o Blueprint no painel.
+services:
+  - type: web
+    name: obrix
+    runtime: docker
+    plan: free
+    # O Render não tem região no Brasil; a Virgínia é a mais próxima.
+    # A região não pode ser trocada depois que o serviço é criado.
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/catalogo
+    autoDeployTrigger: commit
+    envVars:
+      # demo insere os dados de exemplo uma única vez.
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,demo
+      # sync: false: o valor é digitado no painel e nunca fica no repositório.
+      - key: OBRIX_DB_URL
+        sync: false
+      - key: OBRIX_DB_USER
+        sync: false
+      - key: OBRIX_DB_PASSWORD
+        sync: false

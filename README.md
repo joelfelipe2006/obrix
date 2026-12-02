@@ -99,6 +99,8 @@ demonstração só se `ana@exemplo.com` ainda não existir, então subir de novo
 nada. Com `prod` sozinho nenhum dado de exemplo é inserido. A primeira conexão pode levar
 alguns segundos enquanto o Neon "acorda".
 
+Para publicar na internet, veja [Deploy](#deploy).
+
 ### Testes
 
 ```bash
@@ -140,6 +142,82 @@ O pacote `config` fica baixo porque `DadosDeDemonstracao` só roda nos perfis `d
 Node (`vm`), e o coletor de cobertura do Node não acompanha código carregado dessa forma.
 
 Repositório: <https://github.com/joelfelipe2006/obrix>
+
+---
+
+## Deploy
+
+A aplicação é publicada no [Render](https://render.com), no plano gratuito, como imagem
+Docker. O banco é o PostgreSQL do Neon. O front-end vai dentro do mesmo jar.
+
+| Arquivo | Papel |
+|---|---|
+| `Dockerfile` | Gera o jar com Maven e JDK 21. A imagem final tem só o JRE 21 e roda com usuário sem privilégios |
+| `.dockerignore` | Deixa fora da imagem o que o build não usa, incluindo arquivos `.env` |
+| `render.yaml` | Blueprint: descreve o serviço, a região (Virgínia), a checagem de saúde em `/api/v1/catalogo` e as variáveis |
+
+O build da imagem não roda os testes. Rode as duas suítes antes de enviar o código: com
+`autoDeployTrigger: commit`, cada push na branch ligada ao serviço publica uma versão nova.
+
+### Variáveis de ambiente
+
+| Variável | Para que serve | Onde é definida |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | Perfis ativos: `prod,demo` | `render.yaml` |
+| `OBRIX_DB_URL` | Endereço JDBC do banco: começa com `jdbc:postgresql://`, termina com `?sslmode=require` e não traz usuário nem senha | painel do Render |
+| `OBRIX_DB_USER` | Usuário do banco | painel do Render |
+| `OBRIX_DB_PASSWORD` | Senha do banco | painel do Render |
+| `PORT` | Porta em que a aplicação escuta | fornecida pelo Render; sem ela, vale 8080 |
+
+Os dados do banco ficam só no painel (`sync: false`) e nunca vão para o repositório. O Neon
+mostra a conexão como `postgresql://usuario:senha@host/banco`. Na `OBRIX_DB_URL` entram
+apenas o host e o banco. Use a conexão direta (host sem `-pooler`): a aplicação já tem o
+próprio pool, e o Flyway usa travas de sessão durante as migrations.
+
+O fuso `America/Sao_Paulo` e os ajustes da JVM para 512 MB já estão na imagem.
+
+### Passo a passo
+
+1. No Neon, abra **Connect**, desative **Connection pooling** e anote host, banco, usuário
+   e senha.
+2. No Render, entre com a conta do GitHub e escolha **New > Blueprint**.
+3. Conecte o repositório `joelfelipe2006/obrix`.
+4. Dê um nome ao Blueprint e escolha a branch a publicar. Mantenha o caminho `render.yaml`.
+5. Confira o serviço `obrix` e preencha `OBRIX_DB_URL`, `OBRIX_DB_USER` e
+   `OBRIX_DB_PASSWORD`.
+6. Clique em **Deploy Blueprint** e acompanhe os logs até aparecer
+   `Started ObrixApplication`.
+7. Abra o endereço `.onrender.com` mostrado no serviço e teste `/api/v1/catalogo` e o
+   login.
+
+Os valores com `sync: false` só são pedidos na criação. Para trocá-los depois, use a tela
+**Environment** do serviço. Com o perfil `demo`, as contas de exemplo e a senha publicadas
+neste README funcionam no site. Não cadastre dados pessoais reais nesse ambiente.
+
+### Comportamento do plano gratuito
+
+- **O serviço dorme após 15 minutos sem acesso.** O Render estima cerca de 1 minuto para
+  acordar, mas a aplicação Java pode levar mais. Em teste local com os limites do plano
+  (0,1 CPU e 512 MB) e um PostgreSQL local, a subida levou cerca de 3 minutos e meio. Abra
+  o site alguns minutos antes de uma apresentação.
+- **As tarefas agendadas não rodam enquanto o serviço dorme.** A confirmação automática
+  fica para a próxima hora cheia em que ele estiver acordado. A anonimização só roda se
+  ele estiver acordado às 03:30; senão, fica para outra madrugada.
+- **As sessões ficam em memória.** Quando o serviço dorme, reinicia ou recebe uma nova
+  versão, é preciso entrar de novo. Os dados ficam no Neon e não se perdem.
+- **Há 750 horas gratuitas por mês** em cada workspace do Render. Se acabarem, os serviços
+  gratuitos param até o mês seguinte.
+- **A checagem de saúde consulta o banco.** Enquanto o serviço está acordado, o Neon tende
+  a ficar ativo também e a consumir a cota dele.
+
+### Testar a imagem localmente
+
+```bash
+docker build -t obrix .
+docker run --rm --memory=512m -e SPRING_PROFILES_ACTIVE=dev -e PORT=9090 -p 9090:9090 obrix
+```
+
+Abra <http://localhost:9090>. No perfil `dev`, o banco é o H2 em memória.
 
 ---
 

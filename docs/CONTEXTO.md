@@ -230,8 +230,9 @@ inexistente e para senha errada.
 | `confirmarPorDecursoDePrazo` | de hora em hora (`0 0 * * * *`) | Confirma solicitações em `AGUARDANDO_CONFIRMACAO` com prazo vencido e sem contestação |
 | `anonimizarContasEmExclusao` | 03:30 diariamente | Anonimiza contas em `EM_EXCLUSAO` há mais de 30 dias |
 
-Essas tarefas só rodam com a aplicação no ar. Hospedagem que hiberna por inatividade
-atrasa a confirmação automática e a anonimização.
+Essas tarefas só rodam com a aplicação no ar. No plano gratuito do Render, o serviço
+dorme após 15 minutos sem acesso, o que atrasa a confirmação automática e a anonimização.
+A anonimização só roda se o serviço estiver acordado às 03:30.
 
 **LGPD:** CPF é pedido só do prestador. A exclusão de conta anonimiza os dados em vez de
 apagar, para manter o histórico dos serviços da outra parte. O aceite dos termos é
@@ -263,6 +264,9 @@ As mudanças de estado são sub-recursos com nome (`/aceitar`, `/confirmar`…),
 ## 5. Organização dos pacotes
 
 ```
+Dockerfile, .dockerignore   imagem de produção
+render.yaml                 Blueprint do Render
+
 src/main/java/br/com/obrix/
 ├─ ObrixApplication.java
 ├─ config/        SegurancaConfig (BCrypt), WebConfig (interceptor),
@@ -285,7 +289,8 @@ src/main/java/br/com/obrix/
 src/main/resources/
 ├─ application.yml        comum (porta, sessão, comissão, prazo)
 ├─ application-dev.yml    H2 em memória + console /h2
-├─ application-prod.yml   PostgreSQL por variável de ambiente, cookie Secure
+├─ application-prod.yml   PostgreSQL por variável de ambiente, pool de 5 conexões,
+│                         cookie Secure e cabeçalhos do proxy
 ├─ db/migration/          V1__schema.sql, V2__seed_catalogo.sql,
 │                         V3__valor_confirmado_cliente.sql, V4__acentua_catalogo.sql
 └─ static/                front-end (html, css/obrix.css, js/)
@@ -421,6 +426,28 @@ Variáveis de ambiente: `OBRIX_DB_URL`, `OBRIX_DB_USER` e `OBRIX_DB_PASSWORD`. O
 padrão batem com o `docker-compose.yml` e servem só para uso local. No perfil `prod` o
 cookie de sessão é `Secure`, então é preciso HTTPS.
 
+### Nuvem (Render e Neon)
+
+O `render.yaml` cria um serviço web Docker no plano gratuito do Render, ligado ao
+PostgreSQL do Neon. O passo a passo está na seção "Deploy" do README.
+
+- **Perfis:** `prod,demo`. As três variáveis `OBRIX_DB_*` usam `sync: false`, então os
+  valores ficam só no painel do Render.
+- **Porta:** `server.port=${PORT:8080}`, em todos os perfis.
+- **Proxy:** o HTTPS termina no Render. No `prod`,
+  `server.forward-headers-strategy=framework` faz a aplicação usar os cabeçalhos
+  `X-Forwarded-*`. Só use esse perfil atrás de um proxy confiável.
+- **Banco:** no `prod`, o Hikari abre no máximo 5 conexões, por causa do plano gratuito
+  do Neon.
+- **Imagem:** build com Maven e JDK 21, sem testes; execução com JRE 21 e usuário
+  `obrix`. `JAVA_TOOL_OPTIONS` ajusta a JVM para 512 MB e encurta a subida.
+- **Fuso:** a imagem define `TZ=America/Sao_Paulo`. As datas são gravadas sem fuso e
+  `@FutureOrPresent` usa o dia do servidor. Em UTC, depois das 21h de Brasília, um pedido
+  para o mesmo dia seria recusado.
+- **Subida lenta:** em teste local com 0,1 CPU e 512 MB (29/11/2026), a aplicação levou
+  cerca de 3 minutos e meio para responder. As sessões ficam em memória e se perdem
+  quando o serviço dorme.
+
 ### Só o front-end
 
 Abra `src/main/resources/static/index.html` direto no navegador. O `api.js` não encontra
@@ -525,6 +552,7 @@ português descrevendo a regra.
 - Tratamento padronizado de erros e controle de concorrência otimista.
 - Perfis `dev` (H2 com dados de demonstração) e `prod` (PostgreSQL), e `docker-compose` do
   PostgreSQL.
+- Arquivos de deploy para o Render: `Dockerfile` e Blueprint (`render.yaml`).
 
 **Front-end**
 - Telas: início, resultados da busca, perfil do prestador, solicitar, entrar, criar
