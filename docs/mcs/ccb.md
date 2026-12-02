@@ -35,9 +35,9 @@ que ele atua está em [processo.md](processo.md).
 
 ## Registro das reuniões
 
-| Data | Membros presentes | CRs avaliados | Decisões | Observações |
-|---|---|---|---|---|
-|  |  |  |  |  |
+| Data | Horário | Membros presentes | CRs avaliados | Decisões | Observações |
+|---|---|---|---|---|---|
+| 01/12/2026 | 20h30 às 21h15 | Joel Felipe dos Santos, Gabriel Ribeiro, Luiz Leite | CR-001 a CR-018 | CR-001 a CR-010 ratificados por unanimidade; CR-011 a CR-015 aprovados por unanimidade; CR-016, CR-017 e CR-018 aprovados por unanimidade | Primeira reunião do comitê. O CR-017 foi redefinido como teste do sistema num celular real, porque os mockups originais do documento do PI não estavam disponíveis. Os PRs #1 a #5 (CR-013, CR-011, CR-014, CR-015 e CR-012) foram revisados e integrados na `main` durante a reunião. |
 
-Os CRs CR-001 a CR-013 estão pendentes de ratificação pelo comitê (ver
-[change-requests.md](change-requests.md)).
+A decisão de cada CR também está no campo **Decisão do CCB** do arquivo dele, em
+[cr/](cr/), e na tabela de [change-requests.md](change-requests.md).
