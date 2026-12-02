@@ -251,3 +251,42 @@ inteiro é clicável.
 | A-15 | Acentuar os textos da interface (pronúncia no leitor de tela) | 3.1 (boa prática) | todas as telas | Média |
 | A-16 | Regra `@media (prefers-reduced-motion: reduce)` como proteção para animações futuras | 2.3.3 | `obrix.css` | Baixa |
 | A-17 | Testar reflow em 320 px, varredura automatizada (axe ou Lighthouse) e leitor de tela (NVDA e TalkBack) depois das correções | 1.4.10, geral | — | Alta |
+
+---
+
+## Situação depois do CR-011
+
+A análise acima descreve o sistema antes das correções e não foi alterada. Esta seção
+registra o que foi feito depois: as correções entraram pelo CR-011 (pull request #2) e,
+no caso da A-15, pelo CR-015 (pull request #4). Cada item foi conferido no código da
+`main` depois dos merges.
+
+| ID | Correção feita | Commit | Situação |
+|---|---|---|---|
+| A-01 | `--texto-3` passou a #5f6b7f (5,38:1 sobre branco e 5,06:1 sobre o fundo) | `a555752` | Corrigido |
+| A-02 | `.valor-rotulo` do painel do cliente com 13,5 px, peso 600 e `--texto-2` (6,36:1) | `f6571d4` | Corrigido |
+| A-03 | Token novo `--borda-campo` #7f8a9e nos campos (3,48:1 sobre branco) | `b8378a4` | Corrigido |
+| A-04 | `.campo input:focus` só muda a borda; o contorno vem do `:focus-visible` (6,70:1) | `cd42830` | Corrigido |
+| A-05 | `UI.abrirModal` prende o Tab no modal e aplica `inert` ao resto da página | `92a74e9` | Corrigido |
+| A-06 | `UI.mostrarErros` marca todos os campos com `aria-invalid`, liga a mensagem por `aria-describedby` e foca o primeiro inválido | `37cb1cc` | Corrigido |
+| A-07 | Erros com `role="alert"`, fora da região `polite`, e só saem quando fechados; avisos de sucesso ficam 10 s | `98ac0b2` | Corrigido |
+| A-08 | Link "Pular para o conteúdo" para `<main id="conteudo">` em todas as páginas (as 12 atuais) | `29b97f3` | Corrigido |
+| A-09 | Nota da avaliação em `<fieldset>` com `<legend>Sua nota, de 1 a 5 — obrigatório</legend>` | `16aa630` | Corrigido |
+| A-10 | Abas com `aria-controls`, `role="tabpanel"` e navegação pelas setas | `567b89f` | Corrigido |
+| A-11 | Campos obrigatórios com `required`, `aria-required="true"` e "— obrigatório" no rótulo | `0804f4f` | Corrigido |
+| A-12 | Os traços entre as etapas saíram do `<ol>` e viraram CSS (`.etapa + .etapa::before`) | `6b4efee` | Corrigido |
+| A-13 | `autocomplete` no telefone (cadastro e Minha conta) e no CEP, rua, cidade e bairro (cadastro e solicitação) | `9bb8b53` | Corrigido |
+| A-14 | Link "Ver perfil" com `aria-label="Ver perfil de <nome>"` | `7c353cd` | Corrigido |
+| A-15 | Textos da interface e do modo de demonstração acentuados (com a H-05) | `71a5d22` (CR-015) | Corrigido |
+| A-16 | Regra `@media (prefers-reduced-motion: reduce)` em `obrix.css` | `c7bf2c4` | Corrigido |
+| A-17 | A tabela do extrato virou região rolável pelo teclado (`role="region"`, `aria-label`, `tabindex="0"`) | `4bc59cb` | Parcialmente |
+
+**A-17 continua parcialmente corrigido.** O commit resolveu a rolagem da tabela do
+extrato pelo teclado, mas os testes pedidos no item ainda não foram feitos: reflow em
+320 px de largura, varredura automatizada (axe ou Lighthouse) e leitor de tela (NVDA e
+TalkBack). O teste num celular real entra pelo CR-017.
+
+O que os testes automatizados cobrem: o foco preso no modal, os erros de campo com ARIA,
+os avisos, as abas e o link "Pular para o conteúdo" (`src/test/js`, com um DOM mínimo).
+O contraste foi conferido pelo cálculo das razões nos tokens de `obrix.css`, e não por
+ferramenta.

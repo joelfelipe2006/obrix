@@ -1,13 +1,11 @@
 # Mockups originais
 
-Esta pasta vai receber os mockups originais do documento do Projeto Integrador (PI),
-que antecederam a implementação.
+Esta pasta estava reservada para os mockups originais do documento do Projeto
+Integrador (PI), que antecederam a implementação.
 
-Ainda não foram anexados. Quando a equipe enviá-los:
+Os mockups originais não estavam disponíveis e não foram anexados. Na reunião de
+01/12/2026, o CCB trocou o escopo do CR-017: em vez de anexar os mockups, a equipe testa
+o sistema publicado num celular real, com as capturas e o resultado em
+[../../teste-celular.md](../../teste-celular.md).
 
-1. salve cada imagem aqui, com o nome da tela (por exemplo, `W06-painel-cliente.png`,
-   seguindo a numeração W/M do documento, citada nos comentários dos scripts de
-   `static/js`);
-2. registre a origem (seção e página do documento do PI);
-3. atualize [../../prototipos.md](../../prototipos.md) com a comparação entre o original e o
-   implementado.
+A prototipação documentada do sistema está em [../../prototipos.md](../../prototipos.md).

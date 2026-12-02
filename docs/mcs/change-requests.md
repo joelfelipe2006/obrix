@@ -21,20 +21,24 @@ Prioridade: **alta** (bloqueia uma entrega ou afeta segurança ou cobrança), **
 
 | CR | Título | Tipo | Prioridade | Situação | Implementação | Branch | Baseline | Decisão do CCB |
 |---|---|---|---|---|---|---|---|---|
-| [CR-001](cr/CR-001.md) | Corrige o carregamento das solicitações no painel | Corretiva | Alta | Implementado | 03/11/2026 | `main` | `v0.1.0` | Pendente de ratificação |
-| [CR-002](cr/CR-002.md) | Testes de integração da API e documento de contexto técnico | Preventiva | Alta | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Pendente de ratificação |
-| [CR-003](cr/CR-003.md) | Segurança e LGPD da conta do usuário | Corretiva | Alta | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Pendente de ratificação |
-| [CR-004](cr/CR-004.md) | Robustez da API e ajustes de regras de negócio | Corretiva | Média | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Pendente de ratificação |
-| [CR-005](cr/CR-005.md) | Paginação nas listas e tratamento de falta de conexão no front-end | Evolutiva | Média | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Pendente de ratificação |
-| [CR-006](cr/CR-006.md) | Migração do banco de MySQL para PostgreSQL | Adaptativa | Alta | Implementado | 13/11/2026 | `postgres` | `v0.2.0` | Pendente de ratificação |
-| [CR-007](cr/CR-007.md) | Banco na nuvem com dados de demonstração no perfil demo | Adaptativa | Média | Implementado | 13/11/2026 | `banco-nuvem` | `v0.2.0` | Pendente de ratificação |
-| [CR-008](cr/CR-008.md) | Medição de cobertura de testes com JaCoCo | Preventiva | Média | Implementado | 23/11/2026 | `cobertura` | `v0.3.0` | Pendente de ratificação |
-| [CR-009](cr/CR-009.md) | Confirmação da conclusão com o valor pago pelo cliente | Evolutiva | Alta | Implementado | 23/11/2026 | `confirmacao-valor` | `v0.3.0` | Pendente de ratificação |
-| [CR-010](cr/CR-010.md) | Confirmação às cegas | Corretiva | Alta | Implementado | 25/11/2026 | `confirmacao-cega` | `v0.3.0` | Pendente de ratificação |
-| [CR-011](cr/CR-011.md) | Acessibilidade: auditoria WCAG e correções | Evolutiva | Média | Aberto | — | — | — | Pendente de ratificação |
-| [CR-012](cr/CR-012.md) | Deploy da aplicação em nuvem | Adaptativa | Alta | Aberto | — | — | — | Pendente de ratificação |
-| [CR-013](cr/CR-013.md) | Processo de gerência de configuração e CI de regressão | Preventiva | Alta | Em implementação | — | `mcs-processo` | — | Pendente de ratificação |
-
+| [CR-001](cr/CR-001.md) | Corrige o carregamento das solicitações no painel | Corretiva | Alta | Implementado | 03/11/2026 | `main` | `v0.1.0` | Ratificada em 01/12/2026 |
+| [CR-002](cr/CR-002.md) | Testes de integração da API e documento de contexto técnico | Preventiva | Alta | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-003](cr/CR-003.md) | Segurança e LGPD da conta do usuário | Corretiva | Alta | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-004](cr/CR-004.md) | Robustez da API e ajustes de regras de negócio | Corretiva | Média | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-005](cr/CR-005.md) | Paginação nas listas e tratamento de falta de conexão no front-end | Evolutiva | Média | Implementado | 12/11/2026 | `correcoes` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-006](cr/CR-006.md) | Migração do banco de MySQL para PostgreSQL | Adaptativa | Alta | Implementado | 13/11/2026 | `postgres` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-007](cr/CR-007.md) | Banco na nuvem com dados de demonstração no perfil demo | Adaptativa | Média | Implementado | 13/11/2026 | `banco-nuvem` | `v0.2.0` | Ratificada em 01/12/2026 |
+| [CR-008](cr/CR-008.md) | Medição de cobertura de testes com JaCoCo | Preventiva | Média | Implementado | 23/11/2026 | `cobertura` | `v0.3.0` | Ratificada em 01/12/2026 |
+| [CR-009](cr/CR-009.md) | Confirmação da conclusão com o valor pago pelo cliente | Evolutiva | Alta | Implementado | 23/11/2026 | `confirmacao-valor` | `v0.3.0` | Ratificada em 01/12/2026 |
+| [CR-010](cr/CR-010.md) | Confirmação às cegas | Corretiva | Alta | Implementado | 25/11/2026 | `confirmacao-cega` | `v0.3.0` | Ratificada em 01/12/2026 |
+| [CR-011](cr/CR-011.md) | Acessibilidade: auditoria WCAG e correções | Evolutiva | Média | Implementado | 28/11/2026 | `cr-011-acessibilidade` (PR #2) | `v1.0.0` | Aprovada em 01/12/2026 |
+| [CR-012](cr/CR-012.md) | Deploy da aplicação em nuvem | Adaptativa | Alta | Implementado | 29/11/2026 | `cr-012-deploy` (PR #5) | `v1.0.0` | Aprovada em 01/12/2026 |
+| [CR-013](cr/CR-013.md) | Processo de gerência de configuração e CI de regressão | Preventiva | Alta | Implementado | 25/11/2026 | `mcs-processo` (PR #1) | `v1.0.0` | Aprovada em 01/12/2026 |
+| [CR-014](cr/CR-014.md) | Artefatos de interação humano-computador | Preventiva | Alta | Implementado | 25/11/2026 | `ihc-documentacao` (PR #3) | `v1.0.0` | Aprovada em 01/12/2026 |
+| [CR-015](cr/CR-015.md) | Usabilidade: correções da avaliação heurística de Nielsen | Corretiva | Alta | Implementado | 28/11/2026 | `cr-015-usabilidade` (PR #4) | `v1.0.0` | Aprovada em 01/12/2026 |
+| [CR-016](cr/CR-016.md) | Auditoria de configuração da baseline v1.0.0 | Preventiva | Alta | Aprovado, em implementação | — | — | — | Aprovada em 01/12/2026 |
+| [CR-017](cr/CR-017.md) | Teste do Obrix num celular real | Preventiva | Média | Aprovado, em implementação | — | — | — | Aprovada em 01/12/2026 |
+| [CR-018](cr/CR-018.md) | Registro da reunião do CCB e preparação da baseline v1.0.0 | Preventiva | Alta | Aprovado, em implementação | 02/12/2026 | `registro-v1` | `v1.0.0` | Aprovada em 01/12/2026 |
 
 ## Como os CRs CR-001 a CR-010 foram levantados
 
@@ -50,10 +54,18 @@ arquivos de fato alterados.
   `main`, antes de o projeto usar branches.
 - Quando o histórico não registra quem pediu a mudança, o campo **Solicitante** diz
   isso, em vez de supor.
-- Nenhum desses CRs passou por reunião registrada do CCB. A decisão consta como
-  **pendente de ratificação pelo comitê**, e será preenchida quando o comitê se reunir
-  (ver a tabela de reuniões em [ccb.md](ccb.md)).
+- Nenhum desses CRs passou por reunião do CCB antes de ser implementado. Todos foram
+  **ratificados por unanimidade** na reunião de 01/12/2026 (ver a tabela de reuniões em
+  [ccb.md](ccb.md)).
+
+## CR-011 a CR-015: implementação antecipada
+
+O CR-011 ao CR-015 foram implementados e tiveram o pull request aberto antes da primeira
+reunião do CCB. Na reunião de 01/12/2026, o comitê aprovou os cinco, e os PRs #1 a #5
+foram revisados e integrados na `main`. Só o CR-015 (corretivo, prioridade alta) se
+enquadra na regra 4 de [ccb.md](ccb.md#regra-de-decisão); nos outros quatro, a
+antecipação está registrada como exceção no próprio arquivo do CR.
 
 ## Próximo número livre
 
-**CR-014**
+**CR-019**

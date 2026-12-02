@@ -13,7 +13,7 @@
 
   <groupId>br.com.obrix</groupId>
   <artifactId>obrix</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <name>obrix</name>
   <description>Plataforma de contratacao de servicos residenciais autonomos</description>
 
