@@ -6,9 +6,11 @@ O Obrix é documentado em três níveis de fidelidade, todos na pasta
 ## Origem dos protótipos (leia primeiro)
 
 - Os mockups originais do projeto estão no documento do Projeto Integrador (PI), cujo
-  guia de estilo deu origem ao `obrix.css` (Seção 8.7). **Eles ainda não estão neste
-  repositório.** Serão anexados em [prototipos/originais/](prototipos/originais/) quando
-  a equipe os enviar.
+  guia de estilo deu origem ao `obrix.css` (Seção 8.7). **Eles não estão neste
+  repositório:** não estavam disponíveis para serem anexados. Por isso, na reunião de
+  01/12/2026, o CCB trocou o escopo do CR-017, que passou a ser o teste do sistema num
+  celular real, com as capturas e o resultado em [teste-celular.md](teste-celular.md).
+  A pasta [prototipos/originais/](prototipos/originais/) explica essa decisão.
 - Os wireframes de **baixa e média fidelidade** desta pasta **foram documentados agora**
   (25/11/2026), a partir do fluxo já implementado. Não são os artefatos que antecederam
   a implementação: representam o sistema atual nesses níveis de abstração, para análise
