@@ -88,5 +88,5 @@ O processo formal foi instituído em 25/11/2026 (CR-013). As mudanças anteriore
 levantadas a partir do histórico do git e registradas retroativamente, com as datas reais
 de implementação. Até então, a decisão de cada mudança não passou por reunião registrada
 do CCB, e as branches `correcoes` e `postgres` foram integradas na `main` por avanço
-rápido (fast-forward), sem commit de merge nem pull request. Por isso a decisão do CCB
-desses CRs consta como pendente de ratificação.
+rápido (fast-forward), sem commit de merge nem pull request. Esses CRs (CR-001 a CR-010)
+foram ratificados pelo CCB na primeira reunião, em 01/12/2026 (ver [ccb.md](ccb.md)).
