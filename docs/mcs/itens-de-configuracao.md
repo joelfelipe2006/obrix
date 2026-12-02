@@ -29,6 +29,9 @@ A identificação de uma versão de qualquer IC é o hash do commit ou a tag da 
 | IC-19 | Documentação de gerência de configuração | `docs/mcs/` | Documentação de processo | Joel Felipe dos Santos | Commits; um arquivo por CR em `docs/mcs/cr/` |
 | IC-20 | Modelos e CI do GitHub | `.github/` (modelos de issue e PR, `workflows/ci.yml`) | Configuração de processo | Luiz Leite | Commits; o workflow roda em todo pull request e push na `main` |
 | IC-21 | Arquivos ignorados | `.gitignore` | Configuração do repositório | Joel Felipe dos Santos | Commits |
+| IC-22 | Documentação de IHC | `docs/ihc/` | Documentação | Gabriel Ribeiro | Commits; a análise não é reescrita, e a situação dos achados depois de cada correção é acrescentada no fim do documento |
+| IC-23 | Infraestrutura de deploy | `Dockerfile`, `.dockerignore`, `render.yaml` | Infraestrutura | Joel Felipe dos Santos | Commits; cada push na branch ligada ao serviço do Render publica uma versão nova |
+| IC-24 | Matriz de avaliação | `docs/matriz-avaliacao.md` | Documentação | Luiz Leite | Commits; atualizada quando uma evidência muda de lugar |
 
 ## Regras
 
