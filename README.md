@@ -19,6 +19,10 @@ FATESG, 2026.
 | Front-end — Parte 1 | [obrix-frontend](https://github.com/joelfelipe2006/obrix-frontend): as telas rodando sozinhas no navegador |
 | Front-end — Parte 2 + Back-end — Parte 1 | este repositório |
 
+A [matriz de avaliação](docs/matriz-avaliacao.md) liga cada item da lista de avaliação do
+Projeto Integrador (IHC e gerência de configuração) ao lugar exato da evidência neste
+repositório. O sistema está publicado em <https://obrix-hu25.onrender.com>.
+
 Na Parte 1, o front-end rodava sem servidor: a camada `js/api.js` resolvia tudo no
 navegador, com as regras replicadas em `js/demo.js`. Nesta entrega entra o back-end em
 Spring Boot, e **as mesmas telas passam a falar com a API REST de verdade** — login com
@@ -112,7 +116,7 @@ A cobertura do back-end é medida com o JaCoCo, ligado ao `mvn test`. Depois de
 `mvn clean test`, abra `target/site/jacoco/index.html` no navegador para ver o
 relatório por pacote, classe e linha.
 
-Resultados medidos em 28/11/2026:
+Resultados medidos em 02/12/2026, na versão `1.0.0`:
 
 | Suíte | Casos | Aprovados | Cobertura de linhas |
 |---|---|---|---|
@@ -149,6 +153,12 @@ Repositório: <https://github.com/joelfelipe2006/obrix>
 
 A aplicação é publicada no [Render](https://render.com), no plano gratuito, como imagem
 Docker. O banco é o PostgreSQL do Neon. O front-end vai dentro do mesmo jar.
+
+Endereço público: <https://obrix-hu25.onrender.com>, com os perfis `prod,demo` e as
+contas de demonstração acima. Em 29/11/2026, o ciclo completo foi testado nesse endereço
+(solicitação, aceite, início, conclusão de R$ 200,00, confirmação às cegas, avaliação e a
+comissão de R$ 20,00 na aba Cobranças), como registrado no
+[CR-012](docs/mcs/cr/CR-012.md).
 
 | Arquivo | Papel |
 |---|---|
@@ -434,6 +444,10 @@ Anotados aqui porque são reais, e não para serem descobertos depois:
   para as contestações paradas.
 - Uma contestação sem acordo fica suspensa indefinidamente — não há árbitro, porque não
   há perfil administrativo no escopo. O lado seguro é o adotado: na dúvida, não cobra.
+- **Usabilidade e acessibilidade pendentes:** H-15 (lembrar o valor pago, consequência
+  intencional da confirmação às cegas), H-17 (ordenação dos resultados) e H-18 (modal de
+  confirmação longo) ficaram fora do CR-015; o A-17 está só parcialmente corrigido, porque
+  faltam o teste com leitor de tela, a varredura automatizada e o reflow em 320 px.
 - A `Notificacao` ainda não referencia a solicitação de origem.
 - Verificação de e-mail e recuperação de senha dependem de um provedor SMTP, ainda não
   configurado.
@@ -453,8 +467,13 @@ implementado:
 - [avaliação heurística de Nielsen](docs/ihc/heuristicas-nielsen.md) e
   [auditoria de acessibilidade (WCAG 2.2 AA)](docs/ihc/acessibilidade.md).
 
+Os achados viraram mudança pelo processo de gerência de configuração: as correções de
+acessibilidade (A-01 a A-17) entraram pelo [CR-011](docs/mcs/cr/CR-011.md), e as de
+usabilidade, pelo [CR-015](docs/mcs/cr/CR-015.md). A situação de cada item depois das
+correções está no fim dos dois documentos.
+
 Ainda não houve pesquisa com usuários: as personas são hipóteses, e a validação com o
-questionário SUS é a etapa seguinte.
+questionário SUS é a etapa seguinte. O teste num celular real entra pelo CR-017.
 
 ## Gerência de configuração
 
@@ -469,7 +488,11 @@ O processo de gerência de configuração do projeto está em [`docs/mcs/`](docs
 - [Change Requests](docs/mcs/change-requests.md): registro geral, com um arquivo por CR
   em [`docs/mcs/cr/`](docs/mcs/cr/).
 - [Baselines](docs/mcs/baselines.md): versionamento semântico e as tags `v0.1.0`,
-  `v0.2.0` e `v0.3.0`.
+  `v0.2.0` e `v0.3.0`. A `v1.0.0` reúne o CR-011 ao CR-018, e a tag é criada depois da
+  auditoria de configuração (CR-016).
+
+A primeira reunião do CCB foi em 01/12/2026: ratificou o CR-001 ao CR-010, aprovou o
+CR-011 ao CR-018, e os pull requests #1 a #5 foram revisados e integrados na `main`.
 
 No GitHub, o repositório tem o modelo de issue **Change Request**, o modelo de pull
 request e o workflow **CI de regressão** (`.github/workflows/ci.yml`), que roda
