@@ -429,7 +429,8 @@ cookie de sessão é `Secure`, então é preciso HTTPS.
 ### Nuvem (Render e Neon)
 
 O `render.yaml` cria um serviço web Docker no plano gratuito do Render, ligado ao
-PostgreSQL do Neon. O passo a passo está na seção "Deploy" do README.
+PostgreSQL do Neon. O passo a passo está na seção "Deploy" do README. O endereço público
+é <https://obrix-hu25.onrender.com>.
 
 - **Perfis:** `prod,demo`. As três variáveis `OBRIX_DB_*` usam `sync: false`, então os
   valores ficam só no painel do Render.
@@ -457,7 +458,7 @@ a API e passa a usar o `demo.js`.
 
 ```bash
 mvn clean package
-java -jar target/obrix-0.1.0.jar
+java -jar target/obrix-1.0.0.jar
 ```
 
 ---
@@ -474,7 +475,7 @@ node --test src/test/js/*.test.js   # front-end, sem dependências
 
 São **173 testes no back-end** (JUnit 5 + AssertJ), entre unidade e integração, e
 **142 no front-end**. O `mvn test` também gera o relatório de cobertura do JaCoCo em
-`target/site/jacoco/index.html`. Na última medição (28/11/2026), a cobertura do back-end
+`target/site/jacoco/index.html`. Na última medição (02/12/2026, versão `1.0.0`), a cobertura do back-end
 foi de 89,4% das linhas (893/999), 86,5% das instruções e 79,3% dos ramos; o pacote
 `solicitacao` ficou em 98,7% das linhas.
 
@@ -552,7 +553,9 @@ português descrevendo a regra.
 - Tratamento padronizado de erros e controle de concorrência otimista.
 - Perfis `dev` (H2 com dados de demonstração) e `prod` (PostgreSQL), e `docker-compose` do
   PostgreSQL.
-- Arquivos de deploy para o Render: `Dockerfile` e Blueprint (`render.yaml`).
+- Deploy no Render (CR-012): `Dockerfile`, `.dockerignore` e Blueprint (`render.yaml`),
+  com o banco no Neon. Publicado em <https://obrix-hu25.onrender.com>; o ciclo completo
+  foi testado nesse endereço em 29/11/2026.
 
 **Front-end**
 - Telas: início, resultados da busca, perfil do prestador, solicitar, entrar, criar
@@ -561,6 +564,13 @@ português descrevendo a regra.
 - Sino de notificações no cabeçalho, também no modo de demonstração.
 - Integrado à API real, com modo de demonstração sem servidor.
 - Botões de ação guiados por `acoesDisponiveis`.
+- Acessibilidade (CR-011): correções da auditoria WCAG 2.2 AA, de A-01 a A-16 (contraste,
+  foco visível e preso no modal, erros ligados aos campos, "Pular para o conteúdo", abas,
+  campos obrigatórios, `autocomplete`, movimento reduzido). A A-17 está parcial (ver
+  "O que falta").
+- Usabilidade (CR-015): correções da avaliação heurística de Nielsen, com 18 dos 22
+  problemas resolvidos (notificações, modal que só fecha no sucesso, acentuação, rótulos
+  amigáveis, valores com vírgula, máscaras, troca de senha, ajuda, termos e política).
 
 **Testes**
 - Testes de unidade da máquina de estados, do cálculo da comissão e da confirmação com
@@ -568,6 +578,15 @@ português descrevendo a regra.
 - Testes de integração da API com Spring e H2 (ciclo, cobrança, erros, autenticação,
   conta, busca pública, paginação).
 - Testes do front-end com `node:test`.
+- CI de regressão no GitHub Actions (CR-013): `mvn -B clean test` e `node --test` em todo
+  pull request e em todo push na `main`, com o relatório do JaCoCo como artifact.
+
+**Processo e documentação**
+- Gerência de configuração em `docs/mcs/`: processo, CCB (com a ata da reunião de
+  01/12/2026), itens de configuração, baselines e um arquivo por CR.
+- Artefatos de IHC em `docs/ihc/` (CR-014), com a situação de cada achado depois das
+  correções.
+- Matriz de avaliação em `docs/matriz-avaliacao.md`.
 
 ---
 
@@ -583,13 +602,17 @@ português descrevendo a regra.
 | **Exportação completa dos dados pessoais (LGPD)** | O front-end exporta só os dados cadastrais e diz isso na tela. Não há endpoint que reúna solicitações, avaliações, cobranças e notificações. |
 | **Canal de atendimento e encarregado (LGPD)** | A política de privacidade informa que ainda não existem. Os termos e a política são modelos acadêmicos e precisam de revisão jurídica. |
 | **Verificação de e-mail e recuperação de senha** | A entidade `TokenEmail` e a tabela `token_email` existem, mas nada as usa. Depende de configurar um provedor SMTP. |
+| **Testes de acessibilidade com ferramenta e leitor de tela** (A-17, parcial) | A tabela do extrato já rola pelo teclado, mas faltam o reflow em 320 px, a varredura automatizada (axe ou Lighthouse) e o teste com NVDA e TalkBack. |
+| **Teste num celular real e validação com usuários** | O teste num celular real está aprovado pelo CR-017. O teste com usuários pelo questionário SUS continua como próxima etapa. |
 
 ### Desejável
 
 - `Notificacao` passar a referenciar a solicitação de origem, para o front-end levar
   direto ao cartão correspondente.
 - Versionar o Maven Wrapper (`mvnw`) para não depender de Maven instalado.
-- Pipeline de CI rodando `mvn test` a cada push.
+- Usabilidade pendente da avaliação heurística: H-15 (ajudar o cliente a lembrar o valor
+  pago, sem quebrar a confirmação às cegas), H-17 (ordenar os resultados da busca) e H-18
+  (encurtar o modal de confirmação). Ver `docs/ihc/heuristicas-nielsen.md`.
 - Trava para as tarefas agendadas (por exemplo, ShedLock) caso a aplicação passe a rodar
   em mais de uma instância.
 - Rever a proteção CSRF dos `POST` autenticados por cookie. `SameSite=Lax` reduz o risco,
