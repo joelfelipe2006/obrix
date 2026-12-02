@@ -216,3 +216,43 @@ dos botões protege o cliente sem esconder a contestação.
 As correções devem entrar por Change Request. Os problemas de acessibilidade estão em
 [acessibilidade.md](acessibilidade.md) e vão para o CR-011; os de usabilidade acima
 pedem um CR próprio.
+
+---
+
+## Situação depois do CR-015
+
+A avaliação acima descreve o sistema antes das correções e não foi alterada. Esta seção
+registra o que foi feito depois: as correções de usabilidade entraram pelo CR-015 (pull
+request #4), e duas delas (H-02 e H-21) foram resolvidas por correções de acessibilidade
+do CR-011 (pull request #2). Cada item foi conferido no código da `main` depois dos
+merges.
+
+| ID | Sev. | Situação | Commit ou justificativa |
+|---|---|---|---|
+| H-01 | 3 | Corrigido | `6c8a9d3` (endpoints `/notificacoes`, cada usuário só com as suas) e `8cad00e` (sino no cabeçalho, também no modo de demonstração) |
+| H-02 | 2 | Corrigido | `98ac0b2` (CR-011, A-07): os erros ficam até serem fechados; `d3bfcb2`: o erro de uma ação aparece dentro do modal. Depois do sucesso, o painel é recarregado e o cartão mostra o novo status |
+| H-03 | 1 | Corrigido | `cefaa7d`: o contador da aba conta os cartões que ela mostra |
+| H-04 | 2 | Corrigido | `e1330c4`: a tela diz que o arquivo traz só os dados cadastrais. A exportação completa continua pendente (LGPD, em `docs/CONTEXTO.md`) |
+| H-05 | 2 | Corrigido | `71a5d22`, `57b7157`, `8e03142` (migration `V4__acentua_catalogo.sql`), `c7faa0f` e `3fb8ad5` (UTF-8 nas respostas) |
+| H-06 | 2 | Corrigido | `6b1d3ed`: a mensagem usa os rótulos da tela e termina com "Atualize a página para ver as ações disponíveis." |
+| H-07 | 2 | Pendente | Muda a regra de negócio (novas transições na máquina de estados), por isso ficou fora do CR-015. Registrado como trabalho futuro no README ("Pontos conhecidos") e no `docs/CONTEXTO.md` ("O que falta") |
+| H-08 | 2 | Corrigido | `02bdc83`: bloco "Alterar senha" em Minha conta |
+| H-09 | 1 | Corrigido | `819e6f3`: "Valor do serviço", "Cancelar solicitação" e as abas "Aguardando você", "Em andamento" e "Concluídas" nos dois perfis |
+| H-10 | 1 | Corrigido | `26f4245`: `UI.montarTopo` aplica a classe `topo`, e o botão Sair perdeu a borda padrão |
+| H-11 | 2 | Corrigido | `8daaf65`: o rodapé tem links reais para Ajuda, Termos de uso e Política de privacidade (o "Contato" saiu, porque não há canal de atendimento); `0f660f4`: o CPF não aparece na conta do cliente |
+| H-12 | 2 | Corrigido | `d3bfcb2`: "Iniciar execução" pede confirmação em modal |
+| H-13 | 2 | Corrigido | `a5cbb26`: a avaliação começa sem nota e exige a escolha |
+| H-14 | 2 | Corrigido | `ea9d58e`: valores aceitam vírgula (`UI.lerValor`); telefone e CEP com máscara. O CPF do prestador continua sem máscara na tela, mas é validado pela API |
+| H-15 | 2 | Pendente | Consequência intencional da confirmação às cegas: mostrar o valor ao cliente anularia a proteção contra a subdeclaração. A ajuda sugerida (consultar o comprovante) não foi implementada; a validação com usuários (SUS) dirá se a dificuldade aparece |
+| H-16 | 2 | Corrigido | `0354a03`: na aba "Todas", o que espera ação do cliente vem primeiro |
+| H-17 | 1 | Pendente | Ordenação dos resultados não implementada. Severidade cosmética; fica para um CR futuro |
+| H-18 | 1 | Pendente | O modal de confirmação continua com os mesmos blocos, porque eles explicam a regra da confirmação às cegas. Encurtar depende do teste num celular real (CR-017) |
+| H-19 | 1 | Corrigido | `3bc32a9`: `.grade > .cartao + .cartao { margin-top: 0 }` |
+| H-20 | 3 | Corrigido | `d3bfcb2`: o modal espera a resposta da API com os botões travados, mostra o erro dentro dele e só fecha no sucesso |
+| H-21 | 2 | Corrigido | `37cb1cc` (CR-011, A-06): cadastro, login e solicitação marcam todos os campos com erro ao mesmo tempo, junto a cada campo |
+| H-22 | 2 | Corrigido | `8daaf65`: páginas `ajuda.html`, `termos.html` e `privacidade.html` |
+
+Resumo: 18 corrigidos e 4 pendentes (H-07, H-15, H-17 e H-18). Os dois problemas de
+severidade 3 (H-01 e H-20) foram corrigidos. Os testes das correções estão em `1bc349f`
+(painéis, valores com vírgula, máscaras e troca de senha) e nos commits do H-01
+(`NotificacaoApiTest` e `notificacoes.test.js`).
