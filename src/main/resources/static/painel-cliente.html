@@ -16,7 +16,10 @@
     .cartao-servico .sub { font-size: 14px; color: var(--texto-2); margin-top: 3px; }
     .valor-bloco { text-align: left; }
     @media (min-width: 820px) { .valor-bloco { text-align: right; } }
-    .valor-rotulo { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+    .valor-rotulo {
+      font-size: 13.5px; font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--texto-2);
+    }
     .valor-numero { font-size: 22px; font-weight: 700; }
     .prazo { font-size: 13px; color: var(--alerta); font-weight: 600; margin-top: 2px; }
     .acoes { display: grid; gap: var(--e2); }
@@ -28,20 +31,21 @@
   </style>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 <header data-topo></header>
-<main class="container painel">
+<main class="container painel" id="conteudo" tabindex="-1">
   <h1 class="painel-titulo">Minhas solicitacoes</h1>
   <p class="painel-apoio">Acompanhe cada servico e aja quando for a sua vez.</p>
 
-  <div class="abas" role="tablist" id="abas">
-    <button class="aba" role="tab" data-filtro="todas" aria-selected="true">Todas</button>
-    <button class="aba" role="tab" data-filtro="andamento" aria-selected="false">Em andamento</button>
-    <button class="aba" role="tab" data-filtro="aguardando" aria-selected="false">Aguardando voce</button>
-    <button class="aba" role="tab" data-filtro="concluidas" aria-selected="false">Concluidas</button>
-    <button class="aba" role="tab" data-filtro="canceladas" aria-selected="false">Encerradas</button>
+  <div class="abas" role="tablist" id="abas" aria-label="Filtrar solicitacoes">
+    <button type="button" class="aba" role="tab" id="aba-todas" aria-controls="lista" data-filtro="todas" aria-selected="true">Todas</button>
+    <button type="button" class="aba" role="tab" id="aba-andamento" aria-controls="lista" data-filtro="andamento" aria-selected="false">Em andamento</button>
+    <button type="button" class="aba" role="tab" id="aba-aguardando" aria-controls="lista" data-filtro="aguardando" aria-selected="false">Aguardando voce</button>
+    <button type="button" class="aba" role="tab" id="aba-concluidas" aria-controls="lista" data-filtro="concluidas" aria-selected="false">Concluidas</button>
+    <button type="button" class="aba" role="tab" id="aba-canceladas" aria-controls="lista" data-filtro="canceladas" aria-selected="false">Encerradas</button>
   </div>
 
-  <div id="lista"></div>
+  <div id="lista" role="tabpanel" aria-labelledby="aba-todas" tabindex="0"></div>
 </main>
 
 <footer class="rodape">

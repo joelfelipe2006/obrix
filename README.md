@@ -110,13 +110,13 @@ A cobertura do back-end é medida com o JaCoCo, ligado ao `mvn test`. Depois de
 `mvn clean test`, abra `target/site/jacoco/index.html` no navegador para ver o
 relatório por pacote, classe e linha.
 
-Resultados medidos em 25/11/2026:
+Resultados medidos em 28/11/2026:
 
 | Suíte | Casos | Aprovados | Cobertura de linhas |
 |---|---|---|---|
 | Back-end (JUnit 5, `mvn clean test`) | 159 | 159 | 88,3% (864/979) |
-| Front-end (`node --test`) | 24 | 24 | não medida¹ |
-| **Total** | **183** | **183** | — |
+| Front-end (`node --test`) | 74 | 74 | não medida¹ |
+| **Total** | **233** | **233** | — |
 
 Cobertura do back-end por pacote (`br.com.obrix.*`):
 

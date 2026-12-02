@@ -104,7 +104,8 @@
             }).join('') +
           '</div>' +
         '</div>' +
-        '<a class="btn btn-secundario" href="perfil.html?id=' + encodeURIComponent(p.id) + '">Ver perfil</a>' +
+        '<a class="btn btn-secundario" href="perfil.html?id=' + encodeURIComponent(p.id) + '" ' +
+          'aria-label="Ver perfil de ' + UI.escapar(p.nome) + '">Ver perfil</a>' +
       '</article>';
   }
 

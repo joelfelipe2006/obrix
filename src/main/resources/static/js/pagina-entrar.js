@@ -27,15 +27,13 @@
 
   function entrar(evento) {
     evento.preventDefault();
-    UI.limparErros(form);
 
     var dados = UI.lerFormulario(form);
     var botao = form.querySelector('button[type="submit"]');
 
-    if (!dados.email || !dados.senha) {
-      UI.toast('Informe e-mail e senha.', 'erro');
-      return;
-    }
+    if (UI.mostrarErros(form, UI.obrigatoriosVazios(form, {
+      email: 'Informe o e-mail.', senha: 'Informe a senha.'
+    }))) return;
 
     UI.ocupado(botao, true, 'Entrando...');
     Api.login(dados.email, dados.senha)

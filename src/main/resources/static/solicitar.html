@@ -12,17 +12,15 @@
   </style>
 </head>
 <body>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 <header data-topo></header>
-<main class="container painel">
+<main class="container painel" id="conteudo" tabindex="-1">
   <div class="coluna">
     <!-- Torna visivel o limite de quatro telas da busca ao envio. -->
     <ol class="etapas" aria-label="Etapas da contratacao">
       <li class="etapa feita"><span class="bolha">1</span> Busca</li>
-      <span class="traco" aria-hidden="true"></span>
       <li class="etapa feita"><span class="bolha">2</span> Resultados</li>
-      <span class="traco" aria-hidden="true"></span>
       <li class="etapa feita"><span class="bolha">3</span> Perfil</li>
-      <span class="traco" aria-hidden="true"></span>
       <li class="etapa" aria-current="step"><span class="bolha">4</span> Solicitacao</li>
     </ol>
 
@@ -32,26 +30,27 @@
     <div class="cartao" id="resumo-prestador"></div>
 
     <form class="cartao" id="form-solicitar" novalidate>
+      <p class="nota-obrigatorios">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
       <div class="campo">
-        <label for="categoriaId">Categoria do servico</label>
-        <select id="categoriaId" name="categoriaId" required></select>
+        <label for="categoriaId">Categoria do servico <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <select id="categoriaId" name="categoriaId" required aria-required="true"></select>
       </div>
 
       <div class="campo">
-        <label for="descricao">O que voce precisa</label>
-        <textarea id="descricao" name="descricao" required maxlength="1000"
+        <label for="descricao">O que voce precisa <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <textarea id="descricao" name="descricao" required aria-required="true" maxlength="1000"
           placeholder="Descreva o servico com o maximo de detalhe que conseguir."></textarea>
         <span class="ajuda">Quanto mais claro, mais facil para o profissional avaliar.</span>
       </div>
 
       <div class="linha-campos duas">
         <div class="campo">
-          <label for="dataDesejada">Data desejada</label>
-          <input type="date" id="dataDesejada" name="dataDesejada" required>
+          <label for="dataDesejada">Data desejada <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input type="date" id="dataDesejada" name="dataDesejada" required aria-required="true">
         </div>
         <div class="campo">
-          <label for="regiaoId">Bairro do servico</label>
-          <select id="regiaoId" name="regiaoId" required></select>
+          <label for="regiaoId">Bairro do servico <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <select id="regiaoId" name="regiaoId" required aria-required="true"></select>
         </div>
       </div>
 
@@ -59,26 +58,26 @@
         <legend>Endereco de execucao</legend>
         <div class="linha-campos duas">
           <div class="campo">
-            <label for="cep">CEP</label>
-            <input type="text" id="cep" name="cep" placeholder="00000-000">
+            <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <input type="text" id="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
           </div>
           <div class="campo">
-            <label for="numero">Numero</label>
-            <input type="text" id="numero" name="numero" required>
+            <label for="numero">Numero <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <input type="text" id="numero" name="numero" required aria-required="true">
           </div>
         </div>
         <div class="campo">
-          <label for="logradouro">Rua</label>
-          <input type="text" id="logradouro" name="logradouro" required>
+          <label for="logradouro">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input type="text" id="logradouro" name="logradouro" autocomplete="address-line1" required aria-required="true">
         </div>
         <div class="linha-campos duas">
           <div class="campo">
             <label for="cidade">Cidade</label>
-            <input type="text" id="cidade" name="cidade" required readonly>
+            <input type="text" id="cidade" name="cidade" autocomplete="address-level2" readonly>
           </div>
           <div class="campo">
             <label for="bairro">Bairro</label>
-            <input type="text" id="bairro" name="bairro" required readonly>
+            <input type="text" id="bairro" name="bairro" autocomplete="address-level3" readonly>
           </div>
         </div>
       </fieldset>

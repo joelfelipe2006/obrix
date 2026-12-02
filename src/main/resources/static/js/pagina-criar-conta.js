@@ -51,23 +51,23 @@
 
   function enviar(evento) {
     evento.preventDefault();
-    UI.limparErros(form);
 
     var d = UI.lerFormulario(form);
     var botao = form.querySelector('button[type="submit"]');
 
-    if (!d.nome || !d.email || !d.telefone || !d.senha) {
-      UI.toast('Preencha nome, e-mail, telefone e senha.', 'erro');
-      return;
+    var categoriaIds = [].concat(d.categoriaIds || []).filter(Boolean);
+    var regiaoIds = [].concat(d.regiaoIds || []).filter(Boolean);
+
+    // Todos os erros de uma vez, cada um junto do seu campo.
+    var erros = UI.obrigatoriosVazios(form, { aceiteTermos: 'E preciso aceitar os termos de uso.' });
+    if (d.senha && (String(d.senha).length < 8 || !/[A-Za-z]/.test(d.senha) || !/\d/.test(d.senha))) {
+      erros.push({ campo: 'senha', mensagem: 'Use ao menos 8 caracteres, com letras e numeros.' });
     }
-    if (String(d.senha).length < 8 || !/[A-Za-z]/.test(d.senha) || !/\d/.test(d.senha)) {
-      UI.marcarErro(form, 'senha', 'Use ao menos 8 caracteres, com letras e numeros.');
-      return;
+    if (perfil === 'prestador') {
+      if (!categoriaIds.length) erros.push({ campo: 'categoriaIds', mensagem: 'Selecione ao menos uma categoria.' });
+      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Selecione ao menos uma regiao.' });
     }
-    if (!d.aceiteTermos) {
-      UI.toast('E preciso aceitar os termos de uso.', 'erro');
-      return;
-    }
+    if (UI.mostrarErros(form, erros)) return;
 
     var comum = {
       nome: d.nome.trim(), email: d.email.trim(), telefone: d.telefone.trim(),
@@ -84,14 +84,6 @@
       };
       envio = Api.cadastrarCliente(comum);
     } else {
-      var categoriaIds = [].concat(d.categoriaIds || []).filter(Boolean);
-      var regiaoIds = [].concat(d.regiaoIds || []).filter(Boolean);
-
-      if (!categoriaIds.length || !regiaoIds.length) {
-        UI.ocupado(botao, false);
-        UI.toast('Selecione ao menos uma categoria e uma regiao de atuacao.', 'erro');
-        return;
-      }
       comum.cpf = d.cpf || '';
       comum.descricaoProfissional = d.descricaoProfissional || '';
       comum.categoriaIds = categoriaIds.map(Number);
