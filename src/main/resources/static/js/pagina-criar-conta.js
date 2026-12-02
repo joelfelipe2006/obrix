@@ -59,13 +59,13 @@
     var regiaoIds = [].concat(d.regiaoIds || []).filter(Boolean);
 
     // Todos os erros de uma vez, cada um junto do seu campo.
-    var erros = UI.obrigatoriosVazios(form, { aceiteTermos: 'E preciso aceitar os termos de uso.' });
-    if (d.senha && (String(d.senha).length < 8 || !/[A-Za-z]/.test(d.senha) || !/\d/.test(d.senha))) {
-      erros.push({ campo: 'senha', mensagem: 'Use ao menos 8 caracteres, com letras e numeros.' });
+    var erros = UI.obrigatoriosVazios(form, { aceiteTermos: 'É preciso aceitar os termos de uso.' });
+    if (d.senha && UI.senhaFraca(d.senha)) {
+      erros.push({ campo: 'senha', mensagem: 'Use ao menos 8 caracteres, com letras e números.' });
     }
     if (perfil === 'prestador') {
       if (!categoriaIds.length) erros.push({ campo: 'categoriaIds', mensagem: 'Selecione ao menos uma categoria.' });
-      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Selecione ao menos uma regiao.' });
+      if (!regiaoIds.length) erros.push({ campo: 'regiaoIds', mensagem: 'Selecione ao menos uma região.' });
     }
     if (UI.mostrarErros(form, erros)) return;
 
@@ -80,7 +80,7 @@
     if (perfil === 'cliente') {
       comum.endereco = {
         cep: d.cep || '', logradouro: d.logradouro || '', numero: d.numero || '',
-        bairro: d.bairro || '', cidade: d.cidade || 'Goiania', estado: 'GO'
+        bairro: d.bairro || '', cidade: d.cidade || 'Goiânia', estado: 'GO'
       };
       envio = Api.cadastrarCliente(comum);
     } else {

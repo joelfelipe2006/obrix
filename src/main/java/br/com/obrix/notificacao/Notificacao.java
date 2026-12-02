@@ -16,7 +16,9 @@ public class Notificacao {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    @Column(nullable = false, length = 300)
+    private static final int TAMANHO_MAXIMO = 300;
+
+    @Column(nullable = false, length = TAMANHO_MAXIMO)
     private String mensagem;
 
     @Column(name = "data_hora", nullable = false)
@@ -29,8 +31,19 @@ public class Notificacao {
 
     public Notificacao(Usuario usuario, String mensagem) {
         this.usuario = usuario;
-        this.mensagem = mensagem;
+        this.mensagem = encurtar(mensagem);
     }
+
+    /**
+     * O motivo digitado pode ter 500 caracteres e a coluna aceita 300. Sem o
+     * corte, gravar o aviso falharia e desfaria a acao que o gerou. O motivo
+     * completo continua na solicitacao.
+     */
+    private static String encurtar(String texto) {
+        return texto.length() <= TAMANHO_MAXIMO ? texto : texto.substring(0, TAMANHO_MAXIMO - 1) + "…";
+    }
+
+    public boolean pertenceA(Long usuarioId) { return usuario.getId().equals(usuarioId); }
 
     public void marcarComoLida() { this.lida = true; }
 

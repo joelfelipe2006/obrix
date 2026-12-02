@@ -71,7 +71,7 @@ public class TratadorDeErros {
         avisar(req, e, 400);
         return ResponseEntity.badRequest()
                 .body(new ApiError("DADOS_INVALIDOS",
-                        "O corpo da requisicao esta ausente ou em formato invalido."));
+                        "O corpo da requisição está ausente ou em formato inválido."));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
@@ -79,8 +79,8 @@ public class TratadorDeErros {
                                                      HttpServletRequest req) {
         avisar(req, e, 400);
         return ResponseEntity.badRequest()
-                .body(new ApiError("DADOS_INVALIDOS", "Parametro obrigatorio ausente.",
-                        List.of(e.getParameterName() + ": obrigatorio")));
+                .body(new ApiError("DADOS_INVALIDOS", "Parâmetro obrigatório ausente.",
+                        List.of(e.getParameterName() + ": obrigatório")));
     }
 
     /** Parametro de URL ou de consulta com tipo errado (ex.: /solicitacoes/abc). */
@@ -89,8 +89,8 @@ public class TratadorDeErros {
                                                  HttpServletRequest req) {
         avisar(req, e, 400);
         return ResponseEntity.badRequest()
-                .body(new ApiError("DADOS_INVALIDOS", "Parametro com valor invalido.",
-                        List.of(e.getName() + ": valor invalido")));
+                .body(new ApiError("DADOS_INVALIDOS", "Parâmetro com valor inválido.",
+                        List.of(e.getName() + ": valor inválido")));
     }
 
     // ------------------------------------------------------------------
@@ -102,7 +102,7 @@ public class TratadorDeErros {
         avisar(req, e, 405);
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(new ApiError("METODO_NAO_PERMITIDO",
-                        "O metodo " + e.getMethod() + " nao e aceito nesta rota."));
+                        "O método " + e.getMethod() + " não é aceito nesta rota."));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
@@ -122,7 +122,7 @@ public class TratadorDeErros {
         avisar(req, e, 409);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiError("CONFLITO",
-                        "Este registro foi alterado por outra acao. Atualize a pagina e tente de novo."));
+                        "Este registro foi alterado por outra ação. Atualize a página e tente de novo."));
     }
 
     /** A mensagem do banco traz SQL e valores: nunca vai para a resposta nem para o log. */
@@ -131,7 +131,7 @@ public class TratadorDeErros {
         avisar(req, e, 409);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiError("CONFLITO",
-                        "A operacao conflita com dados ja existentes."));
+                        "A operação conflita com dados já existentes."));
     }
 
     // ------------------------------------------------------------------
@@ -142,7 +142,7 @@ public class TratadorDeErros {
     public ResponseEntity<ApiError> inesperado(Exception e, HttpServletRequest req) {
         log.error("Erro inesperado em {} {}", req.getMethod(), req.getRequestURI(), e);
         return ResponseEntity.internalServerError()
-                .body(new ApiError("ERRO_INTERNO", "Ocorreu um erro ao processar a requisicao."));
+                .body(new ApiError("ERRO_INTERNO", "Ocorreu um erro ao processar a requisição."));
     }
 
     /**

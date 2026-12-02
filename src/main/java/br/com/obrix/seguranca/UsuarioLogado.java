@@ -13,7 +13,7 @@ public class UsuarioLogado {
         HttpSession sessao = http.getSession(false);
         Object u = sessao == null ? null : sessao.getAttribute(AutenticacaoInterceptor.CHAVE_SESSAO);
         if (!(u instanceof SessaoUsuario usuario)) {
-            throw new NaoAutorizadoException("Sessao nao encontrada.");
+            throw new NaoAutorizadoException("Sessão não encontrada.");
         }
         return usuario;
     }
@@ -21,7 +21,7 @@ public class UsuarioLogado {
     public Long idCliente(HttpServletRequest http) {
         SessaoUsuario u = atual(http);
         if (!"CLIENTE".equals(u.perfil())) {
-            throw new NaoAutorizadoException("Esta acao e exclusiva de clientes.");
+            throw new NaoAutorizadoException("Esta ação é exclusiva de clientes.");
         }
         return u.id();
     }
@@ -29,7 +29,7 @@ public class UsuarioLogado {
     public Long idPrestador(HttpServletRequest http) {
         SessaoUsuario u = atual(http);
         if (!"PRESTADOR".equals(u.perfil())) {
-            throw new NaoAutorizadoException("Esta acao e exclusiva de profissionais.");
+            throw new NaoAutorizadoException("Esta ação é exclusiva de profissionais.");
         }
         return u.id();
     }

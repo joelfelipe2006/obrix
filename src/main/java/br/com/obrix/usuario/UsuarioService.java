@@ -69,7 +69,7 @@ public class UsuarioService {
 
         String cpf = req.cpf().replaceAll("\\D", "");
         if (prestadores.existsByCpf(cpf)) {
-            throw new RegraDeNegocioException("CPF_EM_USO", "Este CPF ja esta cadastrado.");
+            throw new RegraDeNegocioException("CPF_EM_USO", "Este CPF já está cadastrado.");
         }
 
         Prestador prestador = new Prestador(req.nome(), req.email(), req.telefone(),
@@ -84,25 +84,25 @@ public class UsuarioService {
 
     private void exigirEmailLivre(String email) {
         if (usuarios.existsByEmailIgnoreCase(email)) {
-            throw new RegraDeNegocioException("EMAIL_EM_USO", "Este e-mail ja esta cadastrado.");
+            throw new RegraDeNegocioException("EMAIL_EM_USO", "Este e-mail já está cadastrado.");
         }
     }
 
     private void aplicarCatalogo(Prestador prestador, List<Long> categoriaIds, List<Long> regiaoIds) {
         if (categoriaIds == null || categoriaIds.isEmpty()) {
             throw new RegraDeNegocioException("CATEGORIA_OBRIGATORIA",
-                    "Mantenha ao menos uma categoria de atuacao.");
+                    "Mantenha ao menos uma categoria de atuação.");
         }
         if (regiaoIds == null || regiaoIds.isEmpty()) {
             throw new RegraDeNegocioException("REGIAO_OBRIGATORIA",
-                    "Mantenha ao menos uma regiao de atuacao.");
+                    "Mantenha ao menos uma região de atuação.");
         }
         prestador.getCategorias().clear();
         prestador.getRegioes().clear();
         categoriaIds.forEach(id -> prestador.adicionarCategoria(categorias.findById(id)
                 .orElseThrow(() -> new NaoEncontradoException("Categoria", id))));
         regiaoIds.forEach(id -> prestador.adicionarRegiao(regioes.findById(id)
-                .orElseThrow(() -> new NaoEncontradoException("Regiao", id))));
+                .orElseThrow(() -> new NaoEncontradoException("Região", id))));
     }
 
     // ------------------------------------------------------------------
@@ -151,7 +151,7 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public PerfilResponse perfil(Long usuarioId) {
         Usuario u = usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NaoEncontradoException("Usuario", usuarioId));
+                .orElseThrow(() -> new NaoEncontradoException("Usuário", usuarioId));
 
         if (u instanceof Prestador p) {
             Prestador comCatalogo = prestadores.buscarComCatalogo(p.getId()).orElse(p);
@@ -172,7 +172,7 @@ public class UsuarioService {
     @Transactional
     public PerfilResponse atualizarPerfil(Long usuarioId, AtualizarPerfilRequest req) {
         Usuario u = usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NaoEncontradoException("Usuario", usuarioId));
+                .orElseThrow(() -> new NaoEncontradoException("Usuário", usuarioId));
         u.setNome(req.nome());
         u.setTelefone(req.telefone());
 
@@ -189,9 +189,9 @@ public class UsuarioService {
     @Transactional
     public void alterarSenha(Long usuarioId, AlterarSenhaRequest req) {
         Usuario u = usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NaoEncontradoException("Usuario", usuarioId));
+                .orElseThrow(() -> new NaoEncontradoException("Usuário", usuarioId));
         if (!encoder.matches(req.senhaAtual(), u.getSenhaHash())) {
-            throw new RegraDeNegocioException("SENHA_INCORRETA", "A senha atual nao confere.");
+            throw new RegraDeNegocioException("SENHA_INCORRETA", "A senha atual não confere.");
         }
         u.setSenhaHash(encoder.encode(req.novaSenha()));
     }
@@ -199,7 +199,7 @@ public class UsuarioService {
     @Transactional
     public void desativarConta(Long usuarioId) {
         usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NaoEncontradoException("Usuario", usuarioId))
+                .orElseThrow(() -> new NaoEncontradoException("Usuário", usuarioId))
                 .desativarConta();
     }
 
@@ -207,7 +207,7 @@ public class UsuarioService {
     @Transactional
     public void solicitarExclusao(Long usuarioId) {
         usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NaoEncontradoException("Usuario", usuarioId))
+                .orElseThrow(() -> new NaoEncontradoException("Usuário", usuarioId))
                 .solicitarExclusao();
     }
 

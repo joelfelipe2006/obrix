@@ -36,7 +36,7 @@
 
   function semConexao() {
     return ErroApi('SEM_CONEXAO',
-      'Nao foi possivel conectar ao servidor. Verifique sua conexao e tente de novo.');
+      'Não foi possível conectar ao servidor. Verifique sua conexão e tente de novo.');
   }
 
   function naoServidoPorHttp() {
@@ -70,11 +70,11 @@
         if (resposta.ok) return dados;
 
         if (resposta.status === 401) {
-          throw ErroApi('NAO_AUTENTICADO', 'Faca login para continuar.');
+          throw ErroApi('NAO_AUTENTICADO', 'Faça login para continuar.');
         }
         throw ErroApi(
           (dados && dados.codigo) || 'ERRO_' + resposta.status,
-          (dados && dados.mensagem) || 'Nao foi possivel completar a operacao.',
+          (dados && dados.mensagem) || 'Não foi possível completar a operação.',
           dados && dados.campos
         );
       });
@@ -160,8 +160,8 @@
    * Nao traz o valor do profissional: o cliente le este texto no historico.
    */
   function motivoDivergencia(valorPago) {
-    return 'Divergencia de valor: o valor informado pelo cliente (' + reais(valorPago) +
-           ') nao confere com o registrado pelo profissional.';
+    return 'Divergência de valor: o valor informado pelo cliente (' + reais(valorPago) +
+           ') não confere com o registrado pelo profissional.';
   }
 
   function parametroPagina(pagina) {
@@ -234,6 +234,7 @@
     calcularComissao: calcularComissao,
     mesmoValor: mesmoValor,
     motivoDivergencia: motivoDivergencia,
+    reais: reais,
 
     /** Devolve uma pagina: { itens, pagina, tamanho, total, temMais }. */
     buscarPrestadores: function (filtro) {
@@ -300,6 +301,33 @@
       return requisitar('/solicitacoes/extrato' + parametroPagina(pagina));
     },
 
+    /**
+     * Avisos de quem esta logado. Devolve uma pagina: { itens, ... }.
+     * @param {number} [pagina] comeca em 0
+     */
+    notificacoes: function (pagina) {
+      if (emDemonstracao()) {
+        return demo(function () { return paginaUnica(pagina ? [] : global.ObrixDemo.notificacoes()); });
+      }
+      return requisitar('/notificacoes' + parametroPagina(pagina));
+    },
+
+    /** Devolve { total }. */
+    totalNaoLidas: function () {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.totalNaoLidas(); });
+      return requisitar('/notificacoes/nao-lidas/total');
+    },
+
+    marcarNotificacaoLida: function (id) {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.marcarNotificacaoLida(id); });
+      return requisitar('/notificacoes/' + encodeURIComponent(id) + '/lida', { method: 'POST' });
+    },
+
+    marcarTodasLidas: function () {
+      if (emDemonstracao()) return demo(function () { return global.ObrixDemo.marcarTodasLidas(); });
+      return requisitar('/notificacoes/todas-lidas', { method: 'POST' });
+    },
+
     conta: function () {
       if (emDemonstracao()) return demo(function () { return global.ObrixDemo.conta(); });
       return requisitar('/conta');
@@ -308,6 +336,15 @@
     atualizarConta: function (dados) {
       if (emDemonstracao()) return demo(function () { return global.ObrixDemo.atualizarConta(dados); });
       return requisitar('/conta', { method: 'PUT', corpo: dados });
+    },
+
+    /** Codigo SENHA_INCORRETA quando a senha atual nao confere. */
+    alterarSenha: function (senhaAtual, novaSenha) {
+      if (emDemonstracao()) {
+        return demo(function () { return global.ObrixDemo.alterarSenha(senhaAtual, novaSenha); });
+      }
+      return requisitar('/conta/senha',
+                        { method: 'POST', corpo: { senhaAtual: senhaAtual, novaSenha: novaSenha } });
     },
 
     /** O back-end encerra a sessao ao desativar; entrar de novo reativa a conta. */

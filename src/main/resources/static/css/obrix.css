@@ -58,7 +58,11 @@
    -------------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* O cabecalho e fixo: sem esta folga, ele cobriria o elemento com foco. */
+  scroll-padding-top: 80px;
+}
 
 body {
   margin: 0;
@@ -136,12 +140,43 @@ img, svg { max-width: 100%; }
 .topo-link { color: var(--texto-2); text-decoration: none; font-size: 15px; font-weight: 500; }
 .topo-link:hover { color: var(--verde); }
 
-.sino { position: relative; display: inline-flex; }
+.sino-area { position: relative; display: inline-flex; }
+.sino {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; padding: 0; background: none; border: none;
+  color: var(--texto-2); cursor: pointer;
+}
+.sino:hover { color: var(--verde); }
 .sino-contador {
-  position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px;
+  position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px;
   border-radius: var(--raio-pill); background: var(--erro); color: #fff;
   font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px;
 }
+
+.sino-contador[hidden], .painel-notificacoes[hidden], [data-todas-lidas][hidden] { display: none; }
+
+.painel-notificacoes {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  width: 360px; max-height: 70vh; overflow-y: auto;
+  background: var(--superficie); border: 1px solid var(--borda-campo);
+  border-radius: var(--raio); box-shadow: var(--sombra-forte);
+}
+.painel-notificacoes-topo {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--e2); padding: var(--e3) var(--e4); border-bottom: 1px solid var(--linha);
+}
+.painel-notificacoes .btn-texto { padding: 6px 0; font-size: 13.5px; color: var(--verde); text-decoration: underline; }
+.painel-notificacoes .carregar-mais { margin: var(--e3); }
+.notificacoes { list-style: none; margin: 0; padding: 0; }
+.notificacao {
+  padding: var(--e3) var(--e4); font-size: 14.5px; overflow-wrap: anywhere;
+  border-left: 4px solid transparent;
+}
+.notificacao + .notificacao { border-top: 1px solid var(--linha); }
+/* Alem da faixa, a nao lida traz o texto "Nao lida": nunca so a cor. */
+.notificacao.nao-lida { border-left-color: var(--verde); background: var(--fundo); }
+.notificacao .meta { font-size: 13px; color: var(--texto-2); margin-top: 2px; }
+.notificacoes-vazio { padding: var(--e4); color: var(--texto-2); font-size: 14.5px; }
 
 .avatar {
   width: 32px; height: 32px; border-radius: var(--raio-pill);
@@ -151,6 +186,17 @@ img, svg { max-width: 100%; }
 
 /* No celular o cabecalho quebra em duas linhas em vez de empurrar a pagina
    para o lado. Nenhum item some: tudo que existe no desktop continua ali. */
+/* Em tela estreita ou baixa (celular, zoom alto) o cabecalho rola com a pagina:
+   fixo, ele ocuparia boa parte da altura. */
+@media (max-width: 640px), (max-height: 480px) {
+  html { scroll-padding-top: 0; }
+  .topo { position: relative; }
+}
+/* No celular o painel ocupa a largura da tela, abaixo do cabecalho. */
+@media (max-width: 640px) {
+  .sino-area { position: static; }
+  .painel-notificacoes { top: 100%; left: var(--e4); right: var(--e4); width: auto; }
+}
 @media (max-width: 640px) {
   .topo-interno { padding-block: var(--e2); gap: var(--e2); }
   .topo-acoes {
@@ -188,7 +234,10 @@ img, svg { max-width: 100%; }
 .btn-perigo { background: var(--superficie); color: var(--erro); border-color: #f0b4b0; }
 .btn-perigo:hover:not(:disabled) { background: var(--erro-fundo); }
 
-.btn-texto { background: none; color: var(--texto-2); padding: 8px 10px; min-height: 0; }
+.btn-texto {
+  background: none; border: none; color: var(--texto-2); padding: 8px 10px; min-height: 0;
+  font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+}
 .btn-texto:hover { color: var(--verde); }
 
 .btn-bloco { width: 100%; }
@@ -198,6 +247,8 @@ img, svg { max-width: 100%; }
    5. Formularios
    -------------------------------------------------------------------------- */
 .campo { display: grid; gap: 6px; margin-bottom: var(--e4); }
+/* Sem isto, o display acima anula o hidden: o CPF aparecia na conta do cliente. */
+.campo[hidden] { display: none; }
 .campo > label, .campo > legend {
   font-size: 12px; font-weight: 600; letter-spacing: .06em;
   text-transform: uppercase; color: var(--texto-3);
@@ -248,6 +299,8 @@ legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: var(--e2)
   border-radius: var(--raio); box-shadow: var(--sombra); padding: var(--e4);
 }
 .cartao + .cartao { margin-top: var(--e3); }
+/* Numa grade, quem separa os cartoes e o gap: a margem desalinharia as colunas. */
+.grade > .cartao + .cartao { margin-top: 0; }
 .cartao-destaque { border-color: var(--alerta); box-shadow: var(--sombra-forte); }
 
 .painel { padding-block: var(--e5) var(--e8); }
@@ -329,7 +382,13 @@ legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: var(--e2)
   margin-left: auto; background: none; border: none; cursor: pointer;
   font-size: 22px; line-height: 1; color: var(--texto-3); padding: 4px 8px;
 }
+.modal:focus { outline: none; } /* recebe foco so enquanto a acao e enviada */
 .modal-corpo { padding: var(--e4); }
+.modal-erro {
+  margin: 0 var(--e4) var(--e4); padding: var(--e3) var(--e4); border-radius: var(--raio-sm);
+  background: var(--erro-fundo); color: var(--erro); font-size: 14.5px; font-weight: 500;
+}
+.modal-erro:empty { display: none; }
 .modal-rodape {
   padding: var(--e4); border-top: 1px solid var(--linha);
   display: grid; gap: var(--e2);
@@ -411,8 +470,18 @@ table.extrato tfoot td { font-weight: 700; color: var(--texto); background: var(
   font-size: 14px; color: var(--texto-3);
 }
 .rodape-interno { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }
-.rodape a { color: var(--texto-2); text-decoration: none; }
+.rodape a { color: var(--texto-2); }
+.rodape a:hover { color: var(--verde); }
 .rodape .direita { margin-left: auto; }
+
+/* Ajuda, termos e politica: linha curta e espaco entre os blocos. */
+.texto-corrido { max-width: 760px; padding: var(--e5); }
+.texto-corrido h2 { font-size: 20px; margin-top: var(--e6); }
+.texto-corrido h3 { margin-top: var(--e4); }
+.texto-corrido p, .texto-corrido ul, .texto-corrido ol { margin-top: var(--e2); }
+.texto-corrido ul, .texto-corrido ol { margin-bottom: 0; padding-left: 22px; }
+.texto-corrido li + li { margin-top: var(--e1); }
+.texto-corrido .aviso { margin-top: var(--e6); }
 
 /* --------------------------------------------------------------------------
    16. Faixa de modo demonstracao

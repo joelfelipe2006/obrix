@@ -36,7 +36,7 @@ public class SolicitacaoMapper {
                 s.getCategoria().getNome(),
                 s.getRegiao().descrever(),
                 s.getStatus().name(),
-                rotulo(s.getStatus()),
+                s.getStatus().getRotulo(),
                 fmt(s.getDataDesejada()),
                 fmt(s.getDataCriacao()),
                 valoresVisiveis ? s.getValorFinal() : null,
@@ -99,19 +99,6 @@ public class SolicitacaoMapper {
         if (c == null) return null;
         return new CobrancaResponse(c.getId(), c.getValorServico(),
                 c.getPercentualComissao(), c.getValorComissao(), fmt(c.getDataGeracao()));
-    }
-
-    public static String rotulo(StatusSolicitacao status) {
-        return switch (status) {
-            case SOLICITADA -> "Solicitada";
-            case ACEITA -> "Aceita";
-            case RECUSADA -> "Recusada";
-            case EM_EXECUCAO -> "Em execucao";
-            case AGUARDANDO_CONFIRMACAO -> "Aguardando confirmacao";
-            case CONTESTADA -> "Contestada";
-            case CONCLUIDA -> "Concluida";
-            case CANCELADA -> "Cancelada";
-        };
     }
 
     private static String fmt(LocalDateTime d) { return d == null ? null : d.format(DATA_HORA); }

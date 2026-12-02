@@ -39,7 +39,7 @@ class AutenticacaoApiTest extends ApiTestBase {
             String email = emailUnico("cad.prestador");
             mvc.perform(post("/api/v1/cadastro/prestador").contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(corpoCadastroPrestador(email,
-                                    List.of(categoria("Eletrica")), List.of(regiao("Setor Sul"))))))
+                                    List.of(categoria("Elétrica")), List.of(regiao("Setor Sul"))))))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.perfil").value("PRESTADOR"));
         }
@@ -68,12 +68,12 @@ class AutenticacaoApiTest extends ApiTestBase {
         @DisplayName("CPF repetido e recusado com CPF_EM_USO")
         void cpfRepetido() throws Exception {
             var primeiro = corpoCadastroPrestador(emailUnico("cpf.a"),
-                    List.of(categoria("Eletrica")), List.of(regiao("Setor Sul")));
+                    List.of(categoria("Elétrica")), List.of(regiao("Setor Sul")));
             mvc.perform(post("/api/v1/cadastro/prestador").contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(primeiro))).andExpect(status().isCreated());
 
             var segundo = corpoCadastroPrestador(emailUnico("cpf.b"),
-                    List.of(categoria("Eletrica")), List.of(regiao("Setor Sul")));
+                    List.of(categoria("Elétrica")), List.of(regiao("Setor Sul")));
             segundo.put("cpf", primeiro.get("cpf"));
             mvc.perform(post("/api/v1/cadastro/prestador").contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(segundo)))

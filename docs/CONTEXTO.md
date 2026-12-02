@@ -59,8 +59,8 @@ Garantias que o código oferece:
    - **Igual:** grava `valor_confirmado_cliente` e segue para `concluir`, que gera a
      cobrança sobre o `valorFinal`.
    - **Diferente:** a solicitação vai para `CONTESTADA` pela transição normal, com autor
-     `CLIENTE` e motivo automático `Divergencia de valor: o valor informado pelo cliente
-     (R$ X) nao confere com o registrado pelo profissional.` Nenhuma cobrança é gerada e
+     `CLIENTE` e motivo automático `Divergência de valor: o valor informado pelo cliente
+     (R$ X) não confere com o registrado pelo profissional.` Nenhuma cobrança é gerada e
      o prestador é notificado. Como toda contestação, desliga a confirmação automática; a
      saída é o prestador registrar a conclusão de novo.
    - Fora de `AGUARDANDO_CONFIRMACAO`, responde `TRANSICAO_INVALIDA`.
@@ -168,6 +168,12 @@ Observações:
   (`contatoLiberado()`), e nunca em `RECUSADA` ou `CANCELADA`.
 - **Valor às cegas:** para o cliente, `valorFinal` só aparece em `CONCLUIDA`; o
   prestador sempre vê o próprio valor (ver regra 3 da seção 2).
+- **Rótulos:** o nome que o usuário lê vem de `StatusSolicitacao.getRotulo()`, usado no
+  mapper e na `TransicaoInvalidaException`. Nomes internos nunca aparecem em mensagens.
+- **Notificações:** cada evento avisa a outra parte (`SolicitacaoService.notificar`). O
+  texto começa pela categoria e não traz o nome de ninguém, para não sobreviver à
+  anonimização. A coluna aceita 300 caracteres: um texto maior, com motivo longo, é
+  encurtado em `Notificacao`. O motivo completo continua na solicitação.
 - **Ações disponíveis:** a resposta da API traz `acoesDisponiveis`, calculado em
   `SolicitacaoMapper.acoes`. O front-end só mostra os botões dessa lista e não recalcula
   a regra.
@@ -213,7 +219,7 @@ inexistente e para senha errada.
 | Exceção | Uso |
 |---|---|
 | `RegraDeNegocioException` | Violação de regra; traz um código (`MOTIVO_OBRIGATORIO`, `FORA_DE_ATUACAO`, `COBRANCA_DUPLICADA`…) |
-| `TransicaoInvalidaException` | Transição fora do mapa |
+| `TransicaoInvalidaException` | Transição fora do mapa; a mensagem usa os rótulos da tela |
 | `NaoEncontradoException` | Recurso inexistente |
 | `NaoAutorizadoException` | Usuário não é parte do registro |
 
@@ -245,6 +251,8 @@ registrado com versão.
 | `POST` | `/solicitacoes/{id}/confirmar` · `contestar` · `avaliar` | cliente |
 | `POST` | `/solicitacoes/{id}/cancelar` | partes |
 | `GET` | `/solicitacoes/extrato` | prestador |
+| `GET` | `/notificacoes`, `/notificacoes/nao-lidas/total` | logado, só as próprias |
+| `POST` | `/notificacoes/{id}/lida`, `/notificacoes/todas-lidas` | logado, só as próprias |
 | `GET` `PUT` | `/conta` · `POST /conta/senha`, `/conta/desativar`, `/conta/excluir` | logado |
 
 As mudanças de estado são sub-recursos com nome (`/aceitar`, `/confirmar`…), e não um
@@ -271,14 +279,15 @@ src/main/java/br/com/obrix/
 │                 SolicitacaoController, SolicitacaoMapper, TarefasAgendadas, dto/
 ├─ cobranca/      Cobranca (cálculo da comissão), CobrancaRepository
 ├─ avaliacao/     Avaliacao, AvaliacaoRepository
-└─ notificacao/   Notificacao, NotificacaoService, NotificacaoRepository
+└─ notificacao/   Notificacao, NotificacaoService, NotificacaoController,
+                  NotificacaoRepository, dto/
 
 src/main/resources/
 ├─ application.yml        comum (porta, sessão, comissão, prazo)
 ├─ application-dev.yml    H2 em memória + console /h2
 ├─ application-prod.yml   PostgreSQL por variável de ambiente, cookie Secure
 ├─ db/migration/          V1__schema.sql, V2__seed_catalogo.sql,
-│                         V3__valor_confirmado_cliente.sql
+│                         V3__valor_confirmado_cliente.sql, V4__acentua_catalogo.sql
 └─ static/                front-end (html, css/obrix.css, js/)
 
 src/test/java/br/com/obrix/
@@ -299,8 +308,8 @@ transversal.
 | `css/obrix.css` | Folha única, que começa pelos tokens de design |
 | `js/api.js` | Único ponto de acesso a dados. Detecta se a API responde e, se não, usa `demo.js` |
 | `js/demo.js` | Mesma interface do `api.js`, resolvida no navegador, para rodar sem servidor |
-| `js/ui.js` | Partes comuns: cabeçalho, selo de status, modal, avisos, formatação |
-| `js/pagina-*.js` | Um arquivo por tela |
+| `js/ui.js` | Partes comuns: cabeçalho, sino de notificações, selo de status, modal, avisos, abas, máscaras, formatação e leitura de valores |
+| `js/pagina-*.js` | Um arquivo por tela; `pagina-texto.js` atende ajuda, termos e política |
 
 Decisões de interface: o status nunca é indicado só pela cor; o telefone não aparece
 antes do aceite; prestadores sem avaliação ficam em bloco separado; "Contestar" tem peso
@@ -312,6 +321,24 @@ foco no primeiro campo inválido; avisos de erro usam `role="alert"` e só saem 
 fechados. Um campo obrigatório leva `required`, `aria-required="true"` e indicação no
 rótulo. Toda página começa pelo link para `<main id="conteudo">`.
 
+Usabilidade (avaliação de Nielsen):
+
+- **Modal de ação** (`UI.abrirModal`): `aoConfirmar` devolve a Promise da API. O modal
+  espera com os botões travados, fecha só no sucesso e então chama `aoConcluir`. No erro,
+  mostra a mensagem em `.modal-erro` e mantém o que foi digitado.
+- **Sino:** `UI.atualizarSino` roda ao abrir a página, ao voltar para ela e depois de cada
+  ação. Não há consulta periódica, que renovaria a sessão.
+- **"Aguardando você"** mostra só o que depende da pessoa, e o contador usa o mesmo filtro.
+  `CONTESTADA` fica nessa aba para o prestador e em "Em andamento" para o cliente, que vê
+  primeiro, na aba "Todas", o que espera uma ação dele.
+- **Valores** são texto lido por `UI.lerValor`, que aceita "280,50" e "1.500,50" ("1.500" é
+  mil e quinhentos) e devolve `NaN` quando o texto não é um valor. Telefone e CEP usam
+  `data-mascara`.
+- **Nomes:** "Valor do serviço", "Cancelar solicitação" e "Aguardando você", "Em andamento"
+  e "Concluídas" nas abas dos dois perfis.
+- **Cabeçalho:** a classe `topo` é aplicada em `UI.montarTopo`. Ele é fixo no computador e
+  rola com a página em telas estreitas ou baixas.
+
 ---
 
 ## 6. Convenções de código
@@ -322,8 +349,9 @@ códigos de erro em português: `Solicitacao`, `registrarConclusao`, `valor_fina
 continuam em inglês (`Controller`, `Service`, `Repository`, `Request`, `Response`).
 
 **Sem acento em identificadores.** Nada de `ç`, `ã` ou `é` em nomes de classe, método,
-variável, coluna, enum ou rota: `Avaliacao`, `CONCLUIDA`, `regiao_atuacao`. Mensagens ao
-usuário podem ter acento. No back-end hoje elas também saem sem acento, por consistência.
+variável, coluna, enum ou rota: `Avaliacao`, `CONCLUIDA`, `regiao_atuacao`. Todo texto que o
+usuário lê tem acento: telas, mensagens de erro, notificações e nomes do catálogo. A
+resposta HTTP declara UTF-8 (`server.servlet.encoding` em `application.yml`).
 
 **Dinheiro em `BigDecimal`.** Nunca `double` ou `float`. Use escala 2 e
 `RoundingMode.HALF_UP`. No banco, `DECIMAL(12,2)` para valores e `DECIMAL(5,2)` para
@@ -417,11 +445,11 @@ mvn test
 node --test src/test/js/*.test.js   # front-end, sem dependências
 ```
 
-São **159 testes no back-end** (JUnit 5 + AssertJ), entre unidade e integração, e
-**74 no front-end**. O `mvn test` também gera o relatório de cobertura do JaCoCo em
+São **173 testes no back-end** (JUnit 5 + AssertJ), entre unidade e integração, e
+**142 no front-end**. O `mvn test` também gera o relatório de cobertura do JaCoCo em
 `target/site/jacoco/index.html`. Na última medição (28/11/2026), a cobertura do back-end
-foi de 88,3% das linhas (864/979), 85,4% das instruções e 79,7% dos ramos; o pacote
-`solicitacao` ficou em 98,8% das linhas.
+foi de 89,4% das linhas (893/999), 86,5% das instruções e 79,3% dos ramos; o pacote
+`solicitacao` ficou em 98,7% das linhas.
 
 **Unidade** (`solicitacao/`, sem contexto Spring e sem banco):
 
@@ -430,6 +458,7 @@ foi de 88,3% das linhas (864/979), 85,4% das instruções e 79,7% dos ramos; o p
 | `CicloDaSolicitacaoTest` | 25 | Máquina de estados (caminho normal, histórico com autor e motivo, transições proibidas, estado final imóvel, cancelamento, motivo obrigatório, valor positivo); contestação; confirmação automática e o prazo de 7 dias; contato só após o aceite; cálculo da comissão (R$ 280,00 → R$ 28,00, `HALF_UP`, escala 2, percentual gravado) |
 | `ConfirmacaoComValorTest` | 6 | `informarValorPago`: valor igual libera a confirmação; 280 = 280.00; valor diferente contesta com autor `CLIENTE` e motivo automático; o prazo automático deixa de correr; valor inválido e status errado |
 | `ConfirmacaoCegaTest` | 1 | O motivo da divergência traz o valor do cliente e não o do prestador |
+| `TransicaoInvalidaMensagemTest` | 3 | A mensagem usa os rótulos da tela e nunca o nome interno de um status |
 
 **Integração** (`api/`, `@SpringBootTest` + MockMvc + H2 com as migrations do Flyway;
 o login passa por `POST /auth/login` de verdade):
@@ -442,6 +471,7 @@ o login passa por `POST /auth/login` de verdade):
 | `ErrosApiTest` | 35 | 401 sem login, 403 por perfil e por dono, 404, 422 `TRANSICAO_INVALIDA`, 400 de validação e o formato do `ApiError` |
 | `AutenticacaoApiTest` | 17 | Cadastro, login, sessão e bloqueio após tentativas erradas |
 | `ContaApiTest` | 16 | Minha conta: perfil, senha, desativar e excluir |
+| `NotificacaoApiTest` | 11 | Lista paginada, total de não lidas, marcar uma e todas; 401 sem login, 403 na notificação de outra pessoa e 404; motivo longo encurtado, sem nomes e sem revelar o valor |
 | `PublicoApiTest` | 8 | Catálogo, busca e perfil público sem login |
 | `CancelamentoPeloPrestadorApiTest` | 3 | Prestador não cancela antes de aceitar (usa recusar) |
 | `PaginacaoApiTest` | 3 | Formato de página da busca, da lista e do extrato |
@@ -454,8 +484,11 @@ o login passa por `POST /auth/login` de verdade):
 Cobrem a escolha entre API e demonstração, o formato de página, o "carregar mais", o
 cálculo da comissão, a conta, a regra do valor pago e a confirmação às cegas no
 `demo.js`. Com um DOM mínimo (`dom.js`), cobrem também a acessibilidade: foco preso no
-modal, erros de campo com ARIA, avisos, abas e o link "Pular para o conteúdo" nas 9
-páginas.
+modal, erros de campo com ARIA, avisos, abas e o link "Pular para o conteúdo". Os
+scripts e o HTML reais dos painéis também rodam nesse DOM: contador da aba, ordem dos
+cartões, modal que só fecha no sucesso (nas nove ações), nota obrigatória e valor com
+vírgula. Há ainda testes do sino, das máscaras, da troca de senha e dos links internos
+das 12 páginas.
 
 Para testar manualmente, suba em `dev`, entre como cliente e como prestador em
 navegadores diferentes (ou em janela anônima) e confira as tabelas `cobranca` e
@@ -487,14 +520,17 @@ português descrevendo a regra.
 - Extrato de comissões do prestador.
 - Minha conta: ver e editar perfil, alterar senha, desativar, solicitar exclusão.
 - Anonimização agendada das contas em exclusão (30 dias).
-- Notificações gravadas no banco a cada evento do ciclo.
+- Notificações a cada evento do ciclo, com endpoints para listar, contar e marcar como
+  lidas. Cada usuário acessa só as suas.
 - Tratamento padronizado de erros e controle de concorrência otimista.
 - Perfis `dev` (H2 com dados de demonstração) e `prod` (PostgreSQL), e `docker-compose` do
   PostgreSQL.
 
 **Front-end**
 - Telas: início, resultados da busca, perfil do prestador, solicitar, entrar, criar
-  conta, painel do cliente, painel do prestador, minha conta.
+  conta, painel do cliente, painel do prestador, minha conta (com troca de senha), ajuda,
+  termos de uso e política de privacidade.
+- Sino de notificações no cabeçalho, também no modo de demonstração.
 - Integrado à API real, com modo de demonstração sem servidor.
 - Botões de ação guiados por `acoesDisponiveis`.
 
@@ -513,11 +549,11 @@ português descrevendo a regra.
 
 | Item | Situação no código |
 |---|---|
-| **Saída para solicitação parada em `EM_EXECUCAO`** | `EM_EXECUCAO` só vai para `AGUARDANDO_CONFIRMACAO`. Se o prestador abandona o serviço, não há como sair. Proposta: permitir `CANCELADA` a partir de `EM_EXECUCAO`, com motivo, e testar. |
-| **Contestação sem desfecho** | Se o prestador não registra nova conclusão, a solicitação fica em `CONTESTADA` para sempre. Hoje o efeito é seguro (não cobra), mas falta definir uma saída, como cancelamento com motivo ou um prazo. |
+| **Saída para solicitação parada em `EM_EXECUCAO`** (H-07) | `EM_EXECUCAO` só vai para `AGUARDANDO_CONFIRMACAO`. Se o prestador abandona o serviço, não há como sair. Proposta: permitir `CANCELADA` a partir de `EM_EXECUCAO`, com motivo, e testar. |
+| **Contestação sem desfecho** (H-07) | Se o prestador não registra nova conclusão, a solicitação fica em `CONTESTADA` para sempre. Hoje o efeito é seguro (não cobra), mas falta definir uma saída, como cancelamento com motivo ou um prazo. |
 | **Testes no PostgreSQL** | Os testes de integração rodam em H2 (modo PostgreSQL). Falta rodar as migrations e a constraint `UNIQUE` da cobrança contra um PostgreSQL real (por exemplo, com Testcontainers). |
-| **Endpoint de notificações** | `NotificacaoService` já tem `doUsuario`, `naoLidas` e `marcarComoLida`, mas nenhum controller as expõe. As notificações são gravadas e o usuário não consegue vê-las. |
-| **Exportação dos dados pessoais (LGPD)** | Não existe endpoint de exportação. O README cita essa função, mas ela não está implementada. |
+| **Exportação completa dos dados pessoais (LGPD)** | O front-end exporta só os dados cadastrais e diz isso na tela. Não há endpoint que reúna solicitações, avaliações, cobranças e notificações. |
+| **Canal de atendimento e encarregado (LGPD)** | A política de privacidade informa que ainda não existem. Os termos e a política são modelos acadêmicos e precisam de revisão jurídica. |
 | **Verificação de e-mail e recuperação de senha** | A entidade `TokenEmail` e a tabela `token_email` existem, mas nada as usa. Depende de configurar um provedor SMTP. |
 
 ### Desejável

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nova solicitacao — Obrix</title>
+  <title>Nova solicitação — Obrix</title>
   <link rel="stylesheet" href="css/obrix.css">
   <style>
     .coluna { max-width: 640px; }
@@ -17,30 +17,30 @@
 <main class="container painel" id="conteudo" tabindex="-1">
   <div class="coluna">
     <!-- Torna visivel o limite de quatro telas da busca ao envio. -->
-    <ol class="etapas" aria-label="Etapas da contratacao">
+    <ol class="etapas" aria-label="Etapas da contratação">
       <li class="etapa feita"><span class="bolha">1</span> Busca</li>
       <li class="etapa feita"><span class="bolha">2</span> Resultados</li>
       <li class="etapa feita"><span class="bolha">3</span> Perfil</li>
-      <li class="etapa" aria-current="step"><span class="bolha">4</span> Solicitacao</li>
+      <li class="etapa" aria-current="step"><span class="bolha">4</span> Solicitação</li>
     </ol>
 
-    <h1 class="painel-titulo">Solicitar servico</h1>
-    <p class="painel-apoio">Enviar o pedido nao tem custo. O profissional pode aceitar ou recusar.</p>
+    <h1 class="painel-titulo">Solicitar serviço</h1>
+    <p class="painel-apoio">Enviar o pedido não tem custo. O profissional pode aceitar ou recusar.</p>
 
     <div class="cartao" id="resumo-prestador"></div>
 
     <form class="cartao" id="form-solicitar" novalidate>
       <p class="nota-obrigatorios">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
       <div class="campo">
-        <label for="categoriaId">Categoria do servico <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <label for="categoriaId">Categoria do serviço <span class="obrigatorio" aria-hidden="true">*</span></label>
         <select id="categoriaId" name="categoriaId" required aria-required="true"></select>
       </div>
 
       <div class="campo">
-        <label for="descricao">O que voce precisa <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <label for="descricao">O que você precisa <span class="obrigatorio" aria-hidden="true">*</span></label>
         <textarea id="descricao" name="descricao" required aria-required="true" maxlength="1000"
-          placeholder="Descreva o servico com o maximo de detalhe que conseguir."></textarea>
-        <span class="ajuda">Quanto mais claro, mais facil para o profissional avaliar.</span>
+          placeholder="Descreva o serviço com o máximo de detalhe que conseguir."></textarea>
+        <span class="ajuda">Quanto mais claro, mais fácil para o profissional avaliar.</span>
       </div>
 
       <div class="linha-campos duas">
@@ -49,20 +49,20 @@
           <input type="date" id="dataDesejada" name="dataDesejada" required aria-required="true">
         </div>
         <div class="campo">
-          <label for="regiaoId">Bairro do servico <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <label for="regiaoId">Bairro do serviço <span class="obrigatorio" aria-hidden="true">*</span></label>
           <select id="regiaoId" name="regiaoId" required aria-required="true"></select>
         </div>
       </div>
 
       <fieldset>
-        <legend>Endereco de execucao</legend>
+        <legend>Endereço de execução</legend>
         <div class="linha-campos duas">
           <div class="campo">
             <label for="cep">CEP <span class="obrigatorio" aria-hidden="true">*</span></label>
-            <input type="text" id="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
+            <input type="text" inputmode="numeric" id="cep" data-mascara="cep" name="cep" autocomplete="postal-code" required aria-required="true" placeholder="00000-000">
           </div>
           <div class="campo">
-            <label for="numero">Numero <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <label for="numero">Número <span class="obrigatorio" aria-hidden="true">*</span></label>
             <input type="text" id="numero" name="numero" required aria-required="true">
           </div>
         </div>
@@ -83,18 +83,21 @@
       </fieldset>
 
       <div class="aviso aviso-ok" style="margin-bottom:16px">
-        Custo para voce: zero. A plataforma so cobra o profissional, e somente
-        depois que voce confirmar que o servico foi concluido.
+        Custo para você: zero. A plataforma só cobra o profissional, e somente
+        depois que você confirmar que o serviço foi concluído.
       </div>
 
-      <button type="submit" class="btn btn-primario btn-bloco">Enviar solicitacao</button>
+      <button type="submit" class="btn btn-primario btn-bloco">Enviar solicitação</button>
     </form>
   </div>
 </main>
 
 <footer class="rodape">
   <div class="container rodape-interno">
-    <span>Termos de uso</span><span class="direita">Obrix &middot; 2026</span>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="termos.html">Termos de uso</a>
+    <a href="privacidade.html">Política de privacidade</a>
+    <span class="direita">Obrix &middot; 2026</span>
   </div>
 </footer>
 

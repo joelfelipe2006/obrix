@@ -49,12 +49,12 @@ class PublicoApiTest extends ApiTestBase {
     @DisplayName("busca com regiao: so quem atende aquela regiao")
     void buscaPorRegiao() throws Exception {
         Long noMarista = cadastrarPrestador(emailUnico("regiao.a"),
-                List.of(categoria("Refrigeracao")), List.of(regiao("Setor Marista")));
+                List.of(categoria("Refrigeração")), List.of(regiao("Setor Marista")));
         Long noOeste = cadastrarPrestador(emailUnico("regiao.b"),
-                List.of(categoria("Refrigeracao")), List.of(regiao("Setor Oeste")));
+                List.of(categoria("Refrigeração")), List.of(regiao("Setor Oeste")));
 
         mvc.perform(get("/api/v1/prestadores/busca")
-                        .param("categoriaId", categoria("Refrigeracao").toString())
+                        .param("categoriaId", categoria("Refrigeração").toString())
                         .param("regiaoId", regiao("Setor Marista").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.itens[*].id", hasItem(noMarista.intValue())))
@@ -86,7 +86,7 @@ class PublicoApiTest extends ApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.nome").isString())
-                .andExpect(jsonPath("$.categorias", hasItem("Eletrica")))
+                .andExpect(jsonPath("$.categorias", hasItem("Elétrica")))
                 .andExpect(jsonPath("$.regioes").isArray())
                 .andExpect(jsonPath("$.avaliacoes", hasSize(0)))
                 .andExpect(jsonPath("$.telefone").doesNotExist())

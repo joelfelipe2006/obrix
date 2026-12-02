@@ -17,6 +17,21 @@
     return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   };
 
+  /**
+   * Le um valor digitado em reais: "280,50", "1.500,50", "R$ 280" ou "280.50".
+   * Ponto seguido de exatamente tres digitos e separador de milhar, como se
+   * escreve no Brasil: "1.500" e mil e quinhentos. Devolve NaN no que nao for
+   * um valor com ate dois centavos, em vez de adivinhar.
+   */
+  UI.lerValor = function (texto) {
+    var t = String(texto === null || texto === undefined ? '' : texto)
+      .replace(/^\s*R\$/i, '').trim();
+    if (/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(t)) {
+      return Number(t.replace(/\./g, '').replace(',', '.'));
+    }
+    return /^\d+\.\d{1,2}$/.test(t) ? Number(t) : NaN;
+  };
+
   /** 10 -> "10%", 12.5 -> "12,5%". */
   UI.percentual = function (valor) {
     var n = Number(valor);
@@ -69,11 +84,11 @@
     html += '</span>';
 
     if (!quantidade) {
-      return html + ' <span class="sem-avaliacao">Ainda sem avaliacao</span>';
+      return html + ' <span class="sem-avaliacao">Ainda sem avaliação</span>';
     }
     return html + ' <span class="nota-numero">' + Number(nota).toFixed(1).replace('.', ',') +
            '</span> <span class="sem-avaliacao">(' + quantidade +
-           (quantidade === 1 ? ' avaliacao)' : ' avaliacoes)') + '</span>';
+           (quantidade === 1 ? ' avaliação)' : ' avaliações)') + '</span>';
   };
 
   /* --------------------------------------------------------------- avisos */
@@ -156,11 +171,16 @@
     if (alvo) alvo.focus();
   }
 
-  UI.erro = function (e) {
-    if (e && e.jaExibido) return;
+  /** O texto de um erro da API, com os campos recusados, se houver. */
+  UI.mensagemDeErro = function (e) {
     var msg = (e && (e.mensagem || e.message)) || 'Ocorreu um erro inesperado.';
     if (e && e.campos && e.campos.length) msg += ' (' + e.campos.join('; ') + ')';
-    UI.toast(msg, 'erro');
+    return msg;
+  };
+
+  UI.erro = function (e) {
+    if (e && e.jaExibido) return;
+    UI.toast(UI.mensagemDeErro(e), 'erro');
     if (e && e.codigo === 'NAO_AUTENTICADO') {
       setTimeout(function () { global.location.href = 'entrar.html'; }, 1200);
     }
@@ -189,6 +209,13 @@
    *
    * A area de avisos fica de fora do inert e entra na volta do Tab: um erro
    * pode aparecer por cima do modal, e so sai quando alguem o fecha.
+   *
+   * aoConfirmar(fundo) decide o que acontece ao confirmar:
+   *   - devolve false: o modal continua aberto (erro de preenchimento);
+   *   - devolve uma Promise (a chamada a API): o modal espera a resposta, com
+   *     os botoes travados. No sucesso, fecha e chama aoConcluir(resposta). No
+   *     erro, continua aberto, com o erro dentro dele e o que foi digitado;
+   *   - devolve qualquer outra coisa: fecha na hora.
    */
   UI.abrirModal = function (opcoes) {
     var anterior = document.activeElement;
@@ -197,12 +224,13 @@
     var fundo = document.createElement('div');
     fundo.className = 'modal-fundo';
     fundo.innerHTML =
-      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">' +
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1">' +
         '<div class="modal-cabecalho">' +
           '<h2 id="modal-titulo">' + UI.escapar(opcoes.titulo) + '</h2>' +
           '<button type="button" class="modal-fechar" aria-label="Fechar">&times;</button>' +
         '</div>' +
         '<div class="modal-corpo">' + (opcoes.corpo || '') + '</div>' +
+        '<div class="modal-erro" role="alert"></div>' +
         '<div class="modal-rodape">' +
           '<button type="button" class="btn btn-secundario" data-acao="cancelar">' +
             UI.escapar(opcoes.rotuloCancelar || 'Voltar') + '</button>' +
@@ -238,7 +266,7 @@
     }
 
     function aoTeclar(ev) {
-      if (ev.key === 'Escape') fechar();
+      if (ev.key === 'Escape') desistir();
       if (ev.key === 'Tab') prenderFoco(ev);
     }
     document.addEventListener('keydown', aoTeclar);
@@ -251,19 +279,52 @@
       var atual = itens.indexOf(document.activeElement);
       var ultimo = itens.length - 1;
 
+      // Durante o envio, um modal sem campos nao tem nada focavel.
+      if (!itens.length) { ev.preventDefault(); return; }
+
       if (ev.shiftKey ? atual <= 0 : atual === -1 || atual === ultimo) {
         ev.preventDefault();
         itens[ev.shiftKey ? ultimo : 0].focus();
       }
     }
 
-    fundo.querySelector('.modal-fechar').addEventListener('click', fechar);
-    fundo.querySelector('[data-acao="cancelar"]').addEventListener('click', fechar);
-    fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo) fechar(); });
+    var botaoX = fundo.querySelector('.modal-fechar');
+    var botaoCancelar = fundo.querySelector('[data-acao="cancelar"]');
+    var botaoConfirmar = fundo.querySelector('[data-acao="confirmar"]');
+    var areaErro = fundo.querySelector('.modal-erro');
+    var enviando = false;
 
-    fundo.querySelector('[data-acao="confirmar"]').addEventListener('click', function () {
+    /** Fechar por vontade da pessoa. Com a acao em andamento, espera a resposta. */
+    function desistir() { if (!enviando) fechar(); }
+
+    function travar(sim) {
+      enviando = sim;
+      botaoX.disabled = sim;
+      botaoCancelar.disabled = sim;
+      UI.ocupado(botaoConfirmar, sim, 'Enviando...');
+      // O botao desabilitado perde o foco: ele fica no modal e volta no erro.
+      (sim ? fundo.querySelector('.modal') : botaoConfirmar).focus();
+    }
+
+    botaoX.addEventListener('click', desistir);
+    botaoCancelar.addEventListener('click', desistir);
+    fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo) desistir(); });
+
+    botaoConfirmar.addEventListener('click', function () {
+      if (enviando) return;
+      areaErro.textContent = '';
       var resultado = opcoes.aoConfirmar ? opcoes.aoConfirmar(fundo) : true;
-      if (resultado !== false) fechar();
+      if (resultado === false) return;
+      if (!resultado || typeof resultado.then !== 'function') { fechar(); return; }
+
+      travar(true);
+      resultado.then(function (resposta) {
+        fechar();
+        if (opcoes.aoConcluir) opcoes.aoConcluir(resposta);
+      }, function (e) {
+        travar(false);
+        areaErro.textContent = UI.mensagemDeErro(e);
+      }).catch(UI.erro);
     });
 
     return { fechar: fechar, elemento: fundo };
@@ -278,6 +339,7 @@
   UI.montarTopo = function (sessao) {
     var topo = document.querySelector('[data-topo]');
     if (!topo) return;
+    topo.classList.add('topo');
 
     var acoes;
     if (!sessao) {
@@ -291,6 +353,7 @@
         '<a class="topo-link" href="index.html">Buscar profissional</a>' +
         '<a class="topo-link" href="' + painel + '">Meu painel</a>' +
         '<a class="topo-link" href="minha-conta.html">Minha conta</a>' +
+        HTML_NOTIFICACOES +
         '<span class="avatar" title="' + UI.escapar(sessao.nome) + '">' +
           UI.escapar(UI.iniciais(sessao.nome)) + '</span>' +
         '<button type="button" class="btn-texto" data-sair>Sair</button>';
@@ -306,7 +369,7 @@
           '</span>' +
           '<span class="marca-nome">OBRIX</span>' +
         '</a>' +
-        '<nav class="topo-acoes" aria-label="Navegacao principal">' + acoes + '</nav>' +
+        '<nav class="topo-acoes" aria-label="Navegação principal">' + acoes + '</nav>' +
       '</div>';
 
     var botaoSair = topo.querySelector('[data-sair]');
@@ -315,7 +378,152 @@
         global.Api.sair().then(function () { global.location.href = 'index.html'; });
       });
     }
+    if (sessao) ligarNotificacoes(topo);
   };
+
+  /* --------------------------------------------------------- notificacoes */
+
+  var HTML_NOTIFICACOES =
+    '<div class="sino-area">' +
+      '<button type="button" class="sino" data-sino aria-label="Notificações" ' +
+        'aria-expanded="false" aria-controls="painel-notificacoes">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>' +
+        '<path d="M10.5 20a1.8 1.8 0 0 0 3 0"></path></svg>' +
+        '<span class="sino-contador" aria-hidden="true" hidden></span>' +
+      '</button>' +
+      '<div class="painel-notificacoes" id="painel-notificacoes" role="region" ' +
+        'aria-labelledby="titulo-notificacoes" tabindex="0" hidden>' +
+        '<div class="painel-notificacoes-topo">' +
+          '<strong id="titulo-notificacoes">Notificações</strong>' +
+          '<button type="button" class="btn-texto" data-todas-lidas hidden>Marcar todas como lidas</button>' +
+        '</div>' +
+        '<div data-lista-notificacoes></div>' +
+      '</div>' +
+    '</div>';
+
+  /**
+   * Atualiza o numero do sino. Chamado ao abrir a pagina, ao voltar para ela e
+   * depois de cada acao. Nao ha consulta periodica de proposito: ela renovaria
+   * a sessao sozinha, e a expiracao por inatividade deixaria de funcionar.
+   */
+  UI.atualizarSino = function () {
+    var sino = document.querySelector('[data-sino]');
+    if (!sino) return Promise.resolve();
+    return global.Api.totalNaoLidas().then(function (r) {
+      var contador = sino.querySelector('.sino-contador');
+      contador.textContent = r.total > 99 ? '99+' : String(r.total);
+      contador.hidden = r.total === 0;
+      sino.setAttribute('aria-label', 'Notificações' +
+        (r.total ? ': ' + r.total + (r.total === 1 ? ' não lida' : ' não lidas') : ''));
+    }).catch(function () {
+      // O sino e acessorio: se o total falhar, a pagina segue sem incomodar. Ao
+      // abrir o painel, a falha aparece la.
+    });
+  };
+
+  function ligarNotificacoes(topo) {
+    var area = topo.querySelector('.sino-area');
+    var sino = area.querySelector('[data-sino]');
+    var painel = area.querySelector('.painel-notificacoes');
+    var lista = area.querySelector('[data-lista-notificacoes]');
+    var botaoTodas = area.querySelector('[data-todas-lidas]');
+    var itens = [], paginaAtual = 0, temMais = false;
+
+    function abrir() {
+      painel.hidden = false;
+      sino.setAttribute('aria-expanded', 'true');
+      painel.focus();
+      lista.innerHTML = '<p class="notificacoes-vazio">Carregando...</p>';
+      carregar(0).catch(function (e) {
+        lista.innerHTML = '<p class="notificacoes-vazio">' + UI.escapar(UI.mensagemDeErro(e)) + '</p>';
+      });
+      UI.atualizarSino();
+    }
+
+    function fechar() {
+      painel.hidden = true;
+      sino.setAttribute('aria-expanded', 'false');
+    }
+
+    function carregar(pagina) {
+      return global.Api.notificacoes(pagina).then(function (r) {
+        itens = pagina ? itens.concat(r.itens) : r.itens;
+        paginaAtual = pagina;
+        temMais = r.temMais;
+        desenhar();
+      });
+    }
+
+    function desenhar() {
+      UI.segurarFoco(painel);
+      botaoTodas.hidden = !itens.some(function (n) { return !n.lida; });
+      lista.innerHTML = itens.length
+        ? '<ul class="notificacoes">' + itens.map(item).join('') + '</ul>' + UI.botaoCarregarMais(temMais)
+        : '<p class="notificacoes-vazio">Você ainda não tem notificações.</p>';
+    }
+
+    function item(n) {
+      return '<li class="notificacao' + (n.lida ? '' : ' nao-lida') + '">' +
+          '<p>' + UI.escapar(n.mensagem) + '</p>' +
+          '<p class="meta">' + (n.lida ? '' : '<strong>Não lida</strong> &middot; ') +
+            UI.escapar(n.dataHora) + '</p>' +
+          (n.lida ? '' :
+            '<button type="button" class="btn-texto" data-lida="' + n.id + '" ' +
+              'aria-label="Marcar como lida: ' + UI.escapar(n.mensagem) + '">Marcar como lida</button>') +
+        '</li>';
+    }
+
+    /** So muda a tela depois que o servidor confirma. */
+    function marcar(pedido, quais) {
+      pedido.then(function () {
+        itens.filter(quais).forEach(function (n) { n.lida = true; });
+        desenhar();
+        return UI.atualizarSino();
+      }).catch(UI.erro);
+    }
+
+    sino.addEventListener('click', function () {
+      if (painel.hidden) abrir(); else fechar();
+    });
+
+    painel.addEventListener('click', function (ev) {
+      var mais = ev.target.closest('[data-carregar-mais]');
+      if (mais) {
+        UI.ocupado(mais, true, 'Carregando...');
+        carregar(paginaAtual + 1).catch(function (e) { UI.ocupado(mais, false); UI.erro(e); });
+        return;
+      }
+      if (ev.target.closest('[data-todas-lidas]')) {
+        marcar(global.Api.marcarTodasLidas(), function () { return true; });
+        return;
+      }
+      var botao = ev.target.closest('[data-lida]');
+      if (botao) {
+        var id = Number(botao.dataset.lida);
+        marcar(global.Api.marcarNotificacaoLida(id), function (n) { return n.id === id; });
+      }
+    });
+
+    area.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || painel.hidden) return;
+      fechar();
+      sino.focus();
+    });
+
+    // Sair do painel, com clique ou com Tab, fecha: aberto, ele cobriria a pagina.
+    function fecharSeSaiu(ev) {
+      if (!painel.hidden && !area.contains(ev.target)) fechar();
+    }
+    document.addEventListener('click', fecharSeSaiu);
+    document.addEventListener('focusin', fecharSeSaiu);
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) UI.atualizarSino();
+    });
+    UI.atualizarSino();
+  }
 
   /**
    * Faixa que explica de onde vem o dado nesta execucao.
@@ -329,7 +537,7 @@
     var faixa = document.createElement('div');
     faixa.className = 'faixa-erro';
     faixa.setAttribute('role', 'alert');
-    faixa.innerHTML = '<div class="container"><strong>Sem conexao com o servidor.</strong> ' +
+    faixa.innerHTML = '<div class="container"><strong>Sem conexão com o servidor.</strong> ' +
       UI.escapar(mensagem || '') +
       ' <button type="button" class="btn-texto" data-tentar-de-novo>Tentar de novo</button></div>';
     faixa.querySelector('[data-tentar-de-novo]').addEventListener('click', function () {
@@ -347,11 +555,27 @@
     if (document.querySelector('.faixa-demo')) return;
     var faixa = document.createElement('div');
     faixa.className = 'faixa-demo';
-    faixa.innerHTML = '<div class="container"><strong>Dados de demonstracao</strong> — ' +
-      'rodando sem back-end, com um modulo local no navegador. ' +
+    faixa.innerHTML = '<div class="container"><strong>Dados de demonstração</strong> — ' +
+      'rodando sem back-end, com um módulo local no navegador. ' +
       'Entre com <strong>ana@exemplo.com</strong> ou <strong>carlos@exemplo.com</strong>, ' +
       'senha <strong>obrix123</strong>.</div>';
     inserirNoTopo(faixa);
+  };
+
+  /**
+   * Preenche nos textos o percentual e o prazo vigentes. O HTML traz os valores
+   * padrao, que ficam se a resposta nao tiver as regras.
+   */
+  UI.preencherRegras = function (regras) {
+    function preencher(seletor, texto) {
+      document.querySelectorAll(seletor).forEach(function (el) { el.textContent = texto; });
+    }
+    if (regras.percentualComissao !== undefined) {
+      preencher('[data-percentual-comissao]', UI.percentual(regras.percentualComissao));
+    }
+    if (regras.prazoConfirmacaoDias !== undefined) {
+      preencher('[data-prazo-dias]', UI.dias(regras.prazoConfirmacaoDias));
+    }
   };
 
   /* ---------------------------------------------------------------- abas */
@@ -409,6 +633,44 @@
     var atual = document.activeElement;
     if (atual !== lista && lista.contains(atual)) lista.focus({ preventScroll: true });
   };
+
+  /* ------------------------------------------------------------ mascaras */
+
+  /* Nenhuma mascara termina em pontuacao: apagar a ultima letra sempre avanca. */
+  UI.MASCARAS = {
+    /** "(62) 3000-0000" ou "(62) 90000-0000". */
+    telefone: function (texto) {
+      var d = String(texto).replace(/\D/g, '');
+      if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2); // codigo do pais, do preenchimento automatico
+      d = d.slice(0, 11);
+      if (d.length < 3) return d;
+      var fim = d.length > 10 ? 7 : 6;
+      return '(' + d.slice(0, 2) + ') ' + d.slice(2, fim) + (d.length > fim ? '-' + d.slice(fim) : '');
+    },
+    /** "74000-000". */
+    cep: function (texto) {
+      var d = String(texto).replace(/\D/g, '').slice(0, 8);
+      return d.slice(0, 5) + (d.length > 5 ? '-' + d.slice(5) : '');
+    }
+  };
+
+  /**
+   * Aplica a mascara dos campos com data-mascara. Durante a digitacao, so com o
+   * cursor no fim: corrigindo um numero no meio, o cursor pularia. Ao sair do
+   * campo, o valor inteiro e acertado.
+   */
+  function ligarMascaras() {
+    function aplicar(ev) {
+      var campo = ev.target;
+      var mascara = campo.dataset && UI.MASCARAS[campo.dataset.mascara];
+      if (!mascara) return;
+      if (ev.type === 'input' && campo.selectionStart !== campo.value.length) return;
+      var novo = mascara(campo.value);
+      if (novo !== campo.value) campo.value = novo;
+    }
+    document.addEventListener('input', aplicar);
+    document.addEventListener('change', aplicar);
+  }
 
   /* --------------------------------------------------------- formularios */
 
@@ -503,6 +765,11 @@
     return erros.length > 0;
   };
 
+  /** Mesma exigencia do cadastro no back-end: 8 caracteres, com letras e numeros. */
+  UI.senhaFraca = function (senha) {
+    return String(senha).length < 8 || !/[A-Za-z]/.test(senha) || !/\d/.test(senha);
+  };
+
   UI.ocupado = function (botao, ocupado, textoOcupado) {
     if (!botao) return;
     if (ocupado) {
@@ -524,6 +791,7 @@
   UI.iniciarPagina = function (opcoes) {
     opcoes = opcoes || {};
     areaDeAvisos();
+    ligarMascaras();
     return global.Api.iniciar().catch(function (e) {
       // Sem conexao com a API: faixa fixa no topo, e a pagina para por aqui.
       // A rejeicao segue adiante, mas marcada, para o UI.erro nao repetir a mensagem.

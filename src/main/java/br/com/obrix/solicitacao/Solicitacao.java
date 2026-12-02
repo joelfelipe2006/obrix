@@ -179,7 +179,7 @@ public class Solicitacao {
     public void registrarConclusao(BigDecimal valorFinal) {
         if (valorFinal == null || valorFinal.signum() <= 0) {
             throw new br.com.obrix.shared.RegraDeNegocioException(
-                    "VALOR_INVALIDO", "O valor final deve ser maior que zero.");
+                    "VALOR_INVALIDO", "O valor do serviço deve ser maior que zero.");
         }
         this.valorFinal = valorFinal;
         this.dataRegistroConclusao = LocalDateTime.now();
@@ -220,12 +220,12 @@ public class Solicitacao {
         }
         // O motivo aparece no historico que o cliente ve: nao pode trazer o valor
         // do prestador, senao bastaria errar de proposito para descobri-lo.
-        contestar("Divergencia de valor: o valor informado pelo cliente (" + reais(valorPago)
-                + ") nao confere com o registrado pelo profissional.");
+        contestar("Divergência de valor: o valor informado pelo cliente (" + reais(valorPago)
+                + ") não confere com o registrado pelo profissional.");
         return false;
     }
 
-    private static String reais(BigDecimal valor) {
+    static String reais(BigDecimal valor) {
         var simbolos = java.text.DecimalFormatSymbols.getInstance(java.util.Locale.of("pt", "BR"));
         var formato = new java.text.DecimalFormat("#,##0.00", simbolos);
         return "R$ " + formato.format(valor.setScale(2, java.math.RoundingMode.HALF_UP));
@@ -241,7 +241,7 @@ public class Solicitacao {
         // quem ja assumiu o servico. Assim a recusa fica registrada como recusa.
         if (autor == AutorTransicao.PRESTADOR && status == StatusSolicitacao.SOLICITADA) {
             throw new br.com.obrix.shared.RegraDeNegocioException("USE_RECUSAR",
-                    "Antes de aceitar, o profissional nao cancela: use Recusar.");
+                    "Antes de aceitar, o profissional não cancela: use Recusar.");
         }
         exigirMotivo(motivo);
         mover(StatusSolicitacao.CANCELADA, motivo, autor);

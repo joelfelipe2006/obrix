@@ -41,7 +41,7 @@ class CicloApiTest extends ApiTestBase {
             Long id = idDe(mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(corpoSolicitacao(
-                                    p.prestadorId, categoria("Eletrica"), regiao("Setor Sul")))))
+                                    p.prestadorId, categoria("Elétrica"), regiao("Setor Sul")))))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.status").value("SOLICITADA"))
                     .andExpect(jsonPath("$.statusRotulo").value("Solicitada"))
@@ -121,7 +121,7 @@ class CicloApiTest extends ApiTestBase {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.pagina.itens", hasSize(1)))
                     .andExpect(jsonPath("$.pagina.itens[0].solicitacaoId").value(id))
-                    .andExpect(jsonPath("$.pagina.itens[0].servico").value("Eletrica"))
+                    .andExpect(jsonPath("$.pagina.itens[0].servico").value("Elétrica"))
                     .andExpect(jsonPath("$.pagina.itens[0].cliente").isString())
                     .andExpect(jsonPath("$.pagina.itens[0].data").isString())
                     .andExpect(jsonPath("$.pagina.itens[0].valorComissao").value(28.0))
@@ -348,7 +348,7 @@ class CicloApiTest extends ApiTestBase {
         @DisplayName("data desejada no passado: 400 DADOS_INVALIDOS")
         void dataPassada() throws Exception {
             Partes p = new Partes();
-            var corpo = corpoSolicitacao(p.prestadorId, categoria("Eletrica"), regiao("Setor Sul"));
+            var corpo = corpoSolicitacao(p.prestadorId, categoria("Elétrica"), regiao("Setor Sul"));
             corpo.put("dataDesejada", LocalDate.now().minusDays(1).toString());
             mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -364,7 +364,7 @@ class CicloApiTest extends ApiTestBase {
             mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(corpoSolicitacao(
-                                    999999L, categoria("Eletrica"), regiao("Setor Sul")))))
+                                    999999L, categoria("Elétrica"), regiao("Setor Sul")))))
                     .andExpect(status().isNotFound())
                     .andExpect(erroPadrao("NAO_ENCONTRADO"));
         }
@@ -376,7 +376,7 @@ class CicloApiTest extends ApiTestBase {
             mvc.perform(post("/api/v1/solicitacoes").session(p.prestador)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(corpoSolicitacao(
-                                    p.prestadorId, categoria("Eletrica"), regiao("Setor Sul")))))
+                                    p.prestadorId, categoria("Elétrica"), regiao("Setor Sul")))))
                     .andExpect(status().isForbidden())
                     .andExpect(erroPadrao("NAO_AUTORIZADO"));
         }

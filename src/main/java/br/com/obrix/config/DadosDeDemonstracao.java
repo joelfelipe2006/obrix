@@ -51,7 +51,7 @@ public class DadosDeDemonstracao {
                              PlatformTransactionManager transacoes) {
         return args -> {
             if (usuarios.existsByEmailIgnoreCase(EMAIL_SENTINELA)) {
-                log.info("Dados de demonstracao ja existem; nada foi inserido.");
+                log.info("Dados de demonstração já existem; nada foi inserido.");
                 return;
             }
             new TransactionTemplate(transacoes).executeWithoutResult(status ->
@@ -63,19 +63,19 @@ public class DadosDeDemonstracao {
                          CategoriaServicoRepository categorias, RegiaoAtuacaoRepository regioes,
                          SolicitacaoService servico, PasswordEncoder encoder) {
 
-        CategoriaServico eletrica   = categoria(categorias, "Eletrica");
-        CategoriaServico hidraulica = categoria(categorias, "Hidraulica");
+        CategoriaServico eletrica   = categoria(categorias, "Elétrica");
+        CategoriaServico hidraulica = categoria(categorias, "Hidráulica");
         CategoriaServico pintura    = categoria(categorias, "Pintura");
         CategoriaServico jardinagem = categoria(categorias, "Jardinagem");
 
         RegiaoAtuacao setorSul    = regiao(regioes, "Setor Sul");
         RegiaoAtuacao setorBueno  = regiao(regioes, "Setor Bueno");
-        RegiaoAtuacao jdAmerica   = regiao(regioes, "Jardim America");
+        RegiaoAtuacao jdAmerica   = regiao(regioes, "Jardim América");
 
         String hash = encoder.encode(SENHA);
 
         Endereco enderecoAna = new Endereco("74080-010", "Rua 84", "120",
-                "Setor Sul", "Goiania", "GO");
+                "Setor Sul", "Goiânia", "GO");
         Cliente ana = new Cliente("Ana Carolina Souza", "ana@exemplo.com",
                 "(62) 98111-4512", hash, enderecoAna);
         ana.aceitarTermos("1.0");
@@ -84,7 +84,7 @@ public class DadosDeDemonstracao {
 
         Prestador carlos = prestador(prestadores, "Carlos Mendes", "carlos@exemplo.com",
                 "(62) 98222-1180", hash, "12345678901",
-                "Eletricista com 12 anos de experiencia em instalacoes residenciais.",
+                "Eletricista com 12 anos de experiência em instalações residenciais.",
                 List.of(eletrica), List.of(setorSul, setorBueno));
 
         Prestador rita = prestador(prestadores, "Rita Alves", "rita@exemplo.com",
@@ -92,21 +92,21 @@ public class DadosDeDemonstracao {
                 "Pintora residencial. Trabalho limpo e prazo combinado.",
                 List.of(pintura), List.of(setorBueno, setorSul));
 
-        Prestador joao = prestador(prestadores, "Joao Ferreira", "joao@exemplo.com",
+        Prestador joao = prestador(prestadores, "João Ferreira", "joao@exemplo.com",
                 "(62) 98444-7788", hash, "34567890123",
-                "Jardinagem, poda e manutencao de areas verdes.",
+                "Jardinagem, poda e manutenção de áreas verdes.",
                 List.of(jardinagem), List.of(jdAmerica, setorSul));
 
         Prestador marcos = prestador(prestadores, "Marcos Pereira", "marcos@exemplo.com",
                 "(62) 98555-9090", hash, "45678901234",
-                "Encanador. Vazamentos, caixa d'agua e instalacoes.",
+                "Encanador. Vazamentos, caixa d’água e instalações.",
                 List.of(hidraulica), List.of(setorSul));
 
         Long anaId = ana.getId();
 
         // 1. Aguardando confirmacao — o caso dos mockups: R$ 280,00, comissao R$ 28,00.
         Solicitacao chuveiro = servico.criar(anaId, carlos.getId(), eletrica.getId(),
-                setorSul.getId(), "Instalacao de chuveiro eletrico 220v no banheiro social.",
+                setorSul.getId(), "Instalação de chuveiro elétrico 220v no banheiro social.",
                 LocalDate.now().plusDays(2), enderecoAna);
         servico.aceitar(chuveiro.getId(), carlos.getId());
         servico.iniciarExecucao(chuveiro.getId(), carlos.getId());
@@ -114,7 +114,7 @@ public class DadosDeDemonstracao {
 
         // 2. Em execucao.
         Solicitacao pinturaSala = servico.criar(anaId, rita.getId(), pintura.getId(),
-                setorSul.getId(), "Pintura da sala e do corredor, tinta ja comprada.",
+                setorSul.getId(), "Pintura da sala e do corredor, tinta já comprada.",
                 LocalDate.now().plusDays(5), enderecoAna);
         servico.aceitar(pinturaSala.getId(), rita.getId());
         servico.iniciarExecucao(pinturaSala.getId(), rita.getId());
@@ -131,7 +131,7 @@ public class DadosDeDemonstracao {
 
         // 4. Solicitada — aguardando resposta do profissional.
         servico.criar(anaId, joao.getId(), jardinagem.getId(), setorSul.getId(),
-                "Poda de duas arvores no quintal dos fundos.",
+                "Poda de duas árvores no quintal dos fundos.",
                 LocalDate.now().plusDays(7), enderecoAna);
 
         // 5. Contestada — nenhuma cobranca foi gerada.
@@ -155,7 +155,7 @@ public class DadosDeDemonstracao {
     private RegiaoAtuacao regiao(RegiaoAtuacaoRepository repo, String bairro) {
         return repo.findAllByOrderByCidadeAscBairroAsc().stream()
                 .filter(r -> r.getBairro().equalsIgnoreCase(bairro))
-                .findFirst().orElseThrow(() -> new IllegalStateException("Regiao ausente: " + bairro));
+                .findFirst().orElseThrow(() -> new IllegalStateException("Região ausente: " + bairro));
     }
 
     private Prestador prestador(PrestadorRepository repo, String nome, String email,

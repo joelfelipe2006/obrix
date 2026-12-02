@@ -54,7 +54,7 @@ public class AutenticacaoService {
         }
         if (!usuario.podeOperar()) {
             throw new RegraDeNegocioException("CONTA_INDISPONIVEL",
-                    "Esta conta nao esta ativa.");
+                    "Esta conta não está ativa.");
         }
 
         usuario.registrarLoginBemSucedido();

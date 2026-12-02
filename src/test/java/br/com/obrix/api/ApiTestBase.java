@@ -126,7 +126,7 @@ public abstract class ApiTestBase {
     }
 
     protected Long cadastrarPrestador(String email) throws Exception {
-        return cadastrarPrestador(email, List.of(categoria("Eletrica")), List.of(regiao("Setor Sul")));
+        return cadastrarPrestador(email, List.of(categoria("Elétrica")), List.of(regiao("Setor Sul")));
     }
 
     protected Long cadastrarPrestador(String email, List<Long> categorias, List<Long> regioes)
@@ -188,7 +188,7 @@ public abstract class ApiTestBase {
         return idDe(mvc.perform(post("/api/v1/solicitacoes").session(p.cliente)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(corpoSolicitacao(
-                                p.prestadorId, categoria("Eletrica"), regiao("Setor Sul")))))
+                                p.prestadorId, categoria("Elétrica"), regiao("Setor Sul")))))
                 .andExpect(status().isCreated()).andReturn());
     }
 

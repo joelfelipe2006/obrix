@@ -71,7 +71,7 @@
 
   function desenhar(prestadores) {
     if (!prestadores.length) {
-      lista.innerHTML = vazio('Nenhum profissional atende essa categoria nessa regiao ainda.');
+      lista.innerHTML = vazio('Nenhum profissional atende essa categoria nessa região ainda.');
       return;
     }
 
@@ -80,8 +80,8 @@
 
     var html = avaliados.map(cartao).join('');
     if (novos.length) {
-      html += '<p class="divisor-sem-nota">Profissionais que ainda nao receberam avaliacao ' +
-              'aparecem separados, para que um cadastro novo nao pareca mal avaliado.</p>' +
+      html += '<p class="divisor-sem-nota">Profissionais que ainda não receberam avaliação ' +
+              'aparecem separados, para que um cadastro novo não pareça mal avaliado.</p>' +
               novos.map(cartao).join('');
     }
     lista.innerHTML = html;

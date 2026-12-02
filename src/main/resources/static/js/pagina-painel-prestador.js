@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var lista, abas, indicadores, filtroAtual = 'pendentes';
+  var lista, abas, indicadores, filtroAtual = 'aguardando';
   var solicitacoes = [], extrato = null;
   // Paginacao: ultima pagina carregada de cada lista e se a API tem mais.
   var paginaSolicitacoes = 0, temMaisSolicitacoes = false;
@@ -13,11 +13,12 @@
   var regras = null;
 
   var GRUPOS = {
-    pendentes:  function (s) { return s.status === 'SOLICITADA'; },
+    // O que depende do profissional: responder um pedido ou rever uma contestacao.
+    aguardando: function (s) { return ['SOLICITADA', 'CONTESTADA'].indexOf(s.status) !== -1; },
     andamento:  function (s) {
-      return ['ACEITA', 'EM_EXECUCAO', 'AGUARDANDO_CONFIRMACAO', 'CONTESTADA'].indexOf(s.status) !== -1;
+      return ['ACEITA', 'EM_EXECUCAO', 'AGUARDANDO_CONFIRMACAO'].indexOf(s.status) !== -1;
     },
-    concluidos: function (s) { return s.status === 'CONCLUIDA'; }
+    concluidas: function (s) { return s.status === 'CONCLUIDA'; }
   };
 
   UI.iniciarPagina({ exigeSessao: true, perfil: 'PRESTADOR' }).then(function (inicio) {
@@ -85,14 +86,14 @@
       : '—';
 
     var apoioNota = notas.length
-      ? notas.length + (notas.length === 1 ? ' avaliacao' : ' avaliacoes')
-      : 'Sem avaliacoes ainda';
+      ? notas.length + (notas.length === 1 ? ' avaliação' : ' avaliações')
+      : 'Sem avaliações ainda';
 
     indicadores.innerHTML =
-      bloco('Nota media', media, apoioNota) +
-      bloco('Servicos concluidos', String(concluidos), 'Confirmados pelo cliente') +
-      bloco('Comissoes registradas', UI.moeda(extrato.totalComissao),
-            'Sobre ' + UI.moeda(extrato.totalServicos) + ' em servicos');
+      bloco('Nota média', media, apoioNota) +
+      bloco('Serviços concluídos', String(concluidos), 'Confirmados pelo cliente') +
+      bloco('Comissões registradas', UI.moeda(extrato.totalComissao),
+            'Sobre ' + UI.moeda(extrato.totalServicos) + ' em serviços');
   }
 
   function bloco(rotulo, numero, apoio) {
@@ -105,16 +106,16 @@
 
   function desenhar() {
     UI.segurarFoco(lista);
-    var pendentes = solicitacoes.filter(GRUPOS.pendentes).length;
-    abas.querySelector('[data-filtro="pendentes"]').innerHTML =
-      'Solicitacoes' + (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
+    var pendentes = solicitacoes.filter(GRUPOS.aguardando).length;
+    abas.querySelector('[data-filtro="aguardando"]').innerHTML =
+      'Aguardando você' + (pendentes ? ' <span class="contador">' + pendentes + '</span>' : '');
 
     if (filtroAtual === 'extrato') { desenharExtrato(); return; }
 
     var filtradas = solicitacoes.filter(GRUPOS[filtroAtual]);
     var mais = UI.botaoCarregarMais(temMaisSolicitacoes);
     if (!filtradas.length) {
-      lista.innerHTML = '<div class="vazio">Nenhum servico neste filtro.</div>' + mais;
+      lista.innerHTML = '<div class="vazio">Nenhum serviço neste filtro.</div>' + mais;
       return;
     }
     lista.innerHTML = filtradas.map(cartao).join('') + mais;
@@ -124,10 +125,10 @@
     var valor = '';
     if (s.valorFinal !== null && s.valorFinal !== undefined) {
       valor = '<div class="valor-bloco">' +
-                '<div class="valor-rotulo">Valor acordado</div>' +
+                '<div class="valor-rotulo">Valor do serviço</div>' +
                 '<div class="valor-numero">' + UI.moeda(s.valorFinal) + '</div>' +
                 (s.status === 'AGUARDANDO_CONFIRMACAO' && s.prazoConfirmacao
-                  ? '<div class="nota">Cliente tem ate ' + UI.escapar(s.prazoConfirmacao) +
+                  ? '<div class="nota">Cliente tem até ' + UI.escapar(s.prazoConfirmacao) +
                     ' para confirmar</div>' : '') +
               '</div>';
     }
@@ -140,26 +141,26 @@
             UI.selo(s.status, s.statusRotulo) +
             '<span class="meta">Recebida em ' + UI.escapar(s.dataCriacao) + '</span>' +
             (s.status === 'SOLICITADA'
-              ? '<span class="meta">sem nenhum custo para voce</span>' : '') +
+              ? '<span class="meta">sem nenhum custo para você</span>' : '') +
           '</div>' +
           '<h3>' + UI.escapar(s.descricao) + '</h3>' +
           '<p class="sub">' + UI.escapar(s.categoria) + ' &middot; ' +
             UI.escapar(s.regiao) + ' &middot; para ' + UI.escapar(s.dataDesejada) + '</p>' +
           contato(s) +
           (s.status === 'CONTESTADA'
-            ? '<p class="nota"><strong>Nenhuma cobranca foi gerada.</strong> ' +
+            ? '<p class="nota"><strong>Nenhuma cobrança foi gerada.</strong> ' +
               'Motivo informado pelo cliente: ' + UI.escapar(s.motivo || '—') +
-              '. Resolva a divergencia e registre a conclusao novamente.</p>'
+              '. Resolva a divergência e registre a conclusão novamente.</p>'
             : '') +
           (s.status === 'CONCLUIDA' && s.cobranca
-            ? '<p class="nota">Comissao de ' + UI.moeda(s.cobranca.valorComissao) +
+            ? '<p class="nota">Comissão de ' + UI.moeda(s.cobranca.valorComissao) +
               ' sobre ' + UI.moeda(s.cobranca.valorServico) +
-              (s.confirmacaoAutomatica ? ' — confirmacao automatica por prazo.' : '.') + '</p>'
+              (s.confirmacaoAutomatica ? ' — confirmação automática por prazo.' : '.') + '</p>'
             : '') +
           (s.status === 'EM_EXECUCAO'
-            ? '<p class="nota">Ao registrar a conclusao, o cliente tera ' +
+            ? '<p class="nota">Ao registrar a conclusão, o cliente terá ' +
               UI.dias(regras.prazoConfirmacaoDias) + ' para confirmar. ' +
-              'A comissao so e gerada na confirmacao.</p>'
+              'A comissão só é gerada na confirmação.</p>'
             : '') +
         '</div>' +
         valor +
@@ -180,8 +181,8 @@
       var classe = (acao === 'aceitar' || acao === 'concluir') ? 'btn-primario'
                  : acao === 'cancelar' ? 'btn-perigo'
                  : acao === 'iniciar' ? 'btn-escuro' : 'btn-secundario';
-      var rotulo = { aceitar: 'Aceitar', recusar: 'Recusar', iniciar: 'Iniciar execucao',
-                     concluir: 'Registrar conclusao', cancelar: 'Cancelar' }[acao] || acao;
+      var rotulo = { aceitar: 'Aceitar', recusar: 'Recusar', iniciar: 'Iniciar execução',
+                     concluir: 'Registrar conclusão', cancelar: 'Cancelar solicitação' }[acao] || acao;
       return '<button type="button" class="btn ' + classe + '" ' +
              'data-acao="' + acao + '" data-id="' + s.id + '">' + rotulo + '</button>';
     }).join('');
@@ -193,21 +194,21 @@
 
   function desenharExtrato() {
     if (!itensExtrato.length) {
-      lista.innerHTML = '<div class="vazio">Nenhuma cobranca ainda. ' +
-        'Toda linha deste extrato corresponde a um servico que o cliente confirmou como concluido.</div>';
+      lista.innerHTML = '<div class="vazio">Nenhuma cobrança ainda. ' +
+        'Toda linha deste extrato corresponde a um serviço que o cliente confirmou como concluído.</div>';
       return;
     }
 
     lista.innerHTML =
       '<div class="aviso aviso-info" style="margin-bottom:16px">' +
-        'Nenhuma linha deste extrato nasce de um contato recebido: toda cobranca ' +
-        'corresponde a um servico confirmado pelo cliente.' +
+        'Nenhuma linha deste extrato nasce de um contato recebido: toda cobrança ' +
+        'corresponde a um serviço confirmado pelo cliente.' +
       '</div>' +
-      '<div class="tabela-envolvente" role="region" aria-label="Extrato de comissoes" tabindex="0"><table class="extrato">' +
+      '<div class="tabela-envolvente" role="region" aria-label="Extrato de comissões" tabindex="0"><table class="extrato">' +
         '<thead><tr>' +
-          '<th>Servico de origem</th><th>Cliente</th><th>Data</th>' +
-          '<th style="text-align:right">Valor do servico</th>' +
-          '<th style="text-align:right">Comissao (' + UI.percentual(regras.percentualComissao) + ')</th>' +
+          '<th>Serviço de origem</th><th>Cliente</th><th>Data</th>' +
+          '<th style="text-align:right">Valor do serviço</th>' +
+          '<th style="text-align:right">Comissão (' + UI.percentual(regras.percentualComissao) + ')</th>' +
         '</tr></thead>' +
         '<tbody>' +
           itensExtrato.map(function (i) {
@@ -244,26 +245,46 @@
 
     switch (botao.dataset.acao) {
       case 'aceitar':  aceitar(s); break;
-      case 'iniciar':  executar(s.id, 'iniciar', {}, 'Execucao iniciada.'); break;
-      case 'recusar':  pedirMotivo(s, 'recusar', 'Recusar solicitacao', 'Solicitacao recusada.'); break;
-      case 'cancelar': pedirMotivo(s, 'cancelar', 'Cancelar solicitacao', 'Solicitacao cancelada.'); break;
+      case 'iniciar':  iniciar(s); break;
+      case 'recusar':  pedirMotivo(s, 'recusar', 'Recusar solicitação', 'Solicitação recusada.'); break;
+      case 'cancelar': pedirMotivo(s, 'cancelar', 'Cancelar solicitação', 'Solicitação cancelada.'); break;
       case 'concluir': abrirConclusao(s); break;
     }
   }
 
   function aceitar(s) {
     UI.abrirModal({
-      titulo: 'Aceitar solicitacao',
+      titulo: 'Aceitar solicitação',
       rotuloConfirmar: 'Aceitar',
       corpo:
         '<h3>' + UI.escapar(s.descricao) + '</h3>' +
         '<p class="painel-apoio" style="margin-top:6px">' + UI.escapar(s.categoria) +
           ' &middot; ' + UI.escapar(s.regiao) + '</p>' +
         '<div class="aviso aviso-ok" style="margin-top:14px">' +
-          'Ao aceitar, telefone e e-mail sao liberados para os dois lados, sem nenhum custo. ' +
-          'A comissao so existe depois que o cliente confirmar a conclusao.' +
+          'Ao aceitar, telefone e e-mail são liberados para os dois lados, sem nenhum custo. ' +
+          'A comissão só existe depois que o cliente confirmar a conclusão.' +
         '</div>',
-      aoConfirmar: function () { executar(s.id, 'aceitar', {}, 'Solicitacao aceita. Contatos liberados.'); }
+      aoConfirmar: function () { return Api.acao(s.id, 'aceitar'); },
+      aoConcluir: function () { concluirAcao('Solicitação aceita. Contatos liberados.'); }
+    });
+  }
+
+  /** Iniciar nao tem volta: sem esta pergunta, um toque acidental tiraria o cancelamento dos dois. */
+  function iniciar(s) {
+    UI.abrirModal({
+      titulo: 'Iniciar execução',
+      rotuloConfirmar: 'Iniciar execução',
+      classeConfirmar: 'btn-escuro',
+      corpo:
+        '<h3>' + UI.escapar(s.descricao) + '</h3>' +
+        '<p class="painel-apoio" style="margin-top:6px">' + UI.escapar(s.categoria) +
+          ' &middot; ' + UI.escapar(s.regiao) + '</p>' +
+        '<div class="aviso aviso-alerta">' +
+          '<strong>Depois de iniciar, não é mais possível cancelar</strong>, nem por você nem ' +
+          'pelo cliente. Inicie só quando for começar o serviço.' +
+        '</div>',
+      aoConfirmar: function () { return Api.acao(s.id, 'iniciar'); },
+      aoConcluir: function () { concluirAcao('Execução iniciada.'); }
     });
   }
 
@@ -275,7 +296,7 @@
       corpo:
         '<p class="painel-apoio">' + UI.escapar(s.descricao) + '</p>' +
         '<div class="campo" style="margin-top:12px">' +
-          '<label for="motivo">Motivo — obrigatorio</label>' +
+          '<label for="motivo">Motivo — obrigatório</label>' +
           '<textarea id="motivo" name="motivo" maxlength="500" required aria-required="true"></textarea>' +
         '</div>',
       aoConfirmar: function (fundo) {
@@ -284,49 +305,51 @@
           UI.mostrarErros(fundo, [{ campo: 'motivo', mensagem: 'Informe o motivo.' }]);
           return false;
         }
-        executar(s.id, acao, { motivo: motivo }, mensagem);
-      }
+        return Api.acao(s.id, acao, { motivo: motivo });
+      },
+      aoConcluir: function () { concluirAcao(mensagem); }
     });
   }
 
   /** Registrar a conclusao nao gera cobranca: so inicia o prazo do cliente. */
   function abrirConclusao(s) {
     UI.abrirModal({
-      titulo: 'Registrar conclusao',
-      rotuloConfirmar: 'Registrar conclusao',
+      titulo: 'Registrar conclusão',
+      rotuloConfirmar: 'Registrar conclusão',
       corpo:
         '<h3>' + UI.escapar(s.descricao) + '</h3>' +
         '<p class="painel-apoio" style="margin-top:6px">' +
           UI.escapar(s.cliente ? s.cliente.nome : '') + '</p>' +
         '<div class="campo" style="margin-top:14px">' +
-          '<label for="valor-final">Valor final acordado — obrigatório</label>' +
-          '<input type="number" id="valor-final" name="valorFinal" min="0.01" step="0.01" required aria-required="true" ' +
-            'value="' + (s.valorFinal || '') + '" placeholder="0,00">' +
-          '<span class="ajuda">E sobre este valor que a comissao de ' +
-            UI.percentual(regras.percentualComissao) + ' sera calculada.</span>' +
+          '<label for="valor-final">Valor do serviço — obrigatório</label>' +
+          '<input type="text" inputmode="decimal" autocomplete="off" id="valor-final" name="valorFinal" required aria-required="true" ' +
+            'value="' + (s.valorFinal ? UI.moeda(s.valorFinal).replace('R$ ', '') : '') + '" placeholder="0,00">' +
+          '<span class="ajuda">É sobre este valor que a comissão de ' +
+            UI.percentual(regras.percentualComissao) + ' será calculada.</span>' +
         '</div>' +
         '<div class="aviso aviso-alerta" style="display:block">' +
           '<strong>O que acontece agora</strong>' +
-          '<p style="margin-top:6px;font-size:14px">O cliente tera ' +
+          '<p style="margin-top:6px;font-size:14px">O cliente terá ' +
             UI.dias(regras.prazoConfirmacaoDias) + ' para confirmar ou contestar. ' +
-          'A cobranca da comissao so e gerada na confirmacao — e, se ele contestar, ' +
-          'a confirmacao automatica deixa de valer para este servico.</p>' +
+          'A cobrança da comissão só é gerada na confirmação — e, se ele contestar, ' +
+          'a confirmação automática deixa de valer para este serviço.</p>' +
         '</div>',
       aoConfirmar: function (fundo) {
-        var valor = Number(fundo.querySelector('#valor-final').value);
+        var valor = UI.lerValor(fundo.querySelector('#valor-final').value);
         if (!valor || valor <= 0) {
-          UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero.' }]);
+          UI.mostrarErros(fundo, [{ campo: 'valorFinal', mensagem: 'Informe um valor maior que zero. Exemplo: 280,50.' }]);
           return false;
         }
-        executar(s.id, 'concluir', { valorFinal: valor },
-                 'Conclusao registrada. Aguardando a confirmacao do cliente.');
-      }
+        return Api.acao(s.id, 'concluir', { valorFinal: valor });
+      },
+      aoConcluir: function () { concluirAcao('Conclusão registrada. Aguardando a confirmação do cliente.'); }
     });
   }
 
-  function executar(id, acao, corpo, mensagem) {
-    Api.acao(id, acao, corpo)
-      .then(function () { UI.toast(mensagem, 'ok'); return carregar(); })
-      .catch(UI.erro);
+  /** Depois do sucesso: avisa e traz a lista atualizada. */
+  function concluirAcao(mensagem) {
+    UI.toast(mensagem, 'ok');
+    UI.atualizarSino();
+    carregar().catch(UI.erro);
   }
 })();

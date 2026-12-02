@@ -30,8 +30,8 @@ class ConfirmacaoCegaTest {
         s.informarValorPago(new BigDecimal("300.00"));
 
         assertThat(s.getMotivo())
-                .isEqualTo("Divergencia de valor: o valor informado pelo cliente (R$ 300,00)"
-                        + " nao confere com o registrado pelo profissional.")
+                .isEqualTo("Divergência de valor: o valor informado pelo cliente (R$ 300,00)"
+                        + " não confere com o registrado pelo profissional.")
                 .doesNotContain("280");
     }
 }

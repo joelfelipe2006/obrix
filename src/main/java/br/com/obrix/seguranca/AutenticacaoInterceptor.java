@@ -34,7 +34,7 @@ public class AutenticacaoInterceptor implements HandlerInterceptor {
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);
         res.setCharacterEncoding(StandardCharsets.UTF_8.name());
         res.getWriter().write(json.writeValueAsString(
-                new ApiError("NAO_AUTENTICADO", "Faca login para continuar.")));
+                new ApiError("NAO_AUTENTICADO", "Faça login para continuar.")));
         return false;
     }
 }
