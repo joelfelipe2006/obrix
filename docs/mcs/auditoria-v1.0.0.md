@@ -125,6 +125,8 @@ Foram registradas cinco capturas de tela.
 
 Ressalva: o modal de confirmação às cegas, previsto no escopo da CR-017, não possui resultado explícito no documento apresentado. Sua validação complementar permanece pendente.
 
+Atualização de 04/12/2026: a NC-05 foi tratada com o complemento do teste do modal em docs/ihc/teste-celular.md.
+
 Evidência: [Teste do Obrix no celular](../ihc/teste-celular.md).
 
 ### 4.5 Resultado da auditoria funcional
@@ -267,6 +269,8 @@ As correções documentais foram realizadas na branch `cr-016-auditoria` e aguar
 
 A NC-05 permanece pendente devido à ausência de evidência explícita do modal de confirmação às cegas e de documentação separada da tela de resultados.
 
+Atualização de 04/12/2026: a NC-05 foi tratada com o complemento do teste do modal em docs/ihc/teste-celular.md.
+
 A pendência deverá ser tratada mediante complementação do teste móvel ou decisão formal do CCB.
 
 ### 7.1 Rastreabilidade das correções
@@ -307,8 +311,8 @@ Todos os commits acima foram realizados em 03/12/2026 pelo usuário `yoluizeduar
 - [x] Testes de regressão aprovados no commit de referência.
 - [x] Relatório JaCoCo analisado.
 - [x] Auditoria preliminar documentada.
-- [ ] Correções documentais concluídas.
-- [ ] Ressalva do teste móvel tratada formalmente.
+- [x] Correções documentais concluídas (04/12/2026).
+- [x] Ressalva do teste móvel tratada formalmente (04/12/2026).
 - [ ] Pull request da CR-016 revisado e aprovado.
 - [ ] CR-016 integrada na main.
 - [ ] Auditoria física e rastreabilidade reconfirmadas.
