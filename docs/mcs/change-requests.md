@@ -34,7 +34,7 @@ Prioridade: **alta** (bloqueia uma entrega ou afeta segurança ou cobrança), **
 | [CR-014](cr/CR-014.md) | Artefatos de interação humano-computador | Preventiva | Alta | Implementado | 25/11/2026 | `ihc-documentacao` (PR #3) | `v1.0.0` | Aprovada em 01/12/2026 |
 | [CR-015](cr/CR-015.md) | Usabilidade: correções da avaliação heurística de Nielsen | Corretiva | Alta | Implementado | 28/11/2026 | `cr-015-usabilidade` (PR #4) | `v1.0.0` | Aprovada em 01/12/2026 |
 | [CR-016](cr/CR-016.md) | Auditoria de configuração da baseline v1.0.0 | Preventiva | Alta | Em implementação, aguardando revisão e integração | Iniciada em 03/12/2026 | `cr-016-auditoria` | `v1.0.0` (prevista) | Aprovada em 01/12/2026 |
-| [CR-017](cr/CR-017.md) | Teste do Obrix num celular real | Preventiva | Média | Integrado, com validação parcial | 02/12/2026 | `cr-017-teste-celular-2` (PR #11) | `v1.0.0` (prevista) | Aprovada em 01/12/2026 |
+| [CR-017](cr/CR-017.md) | Teste do Obrix num celular real | Preventiva | Média | Implementado (complemento de 04/12/2026) | 02/12/2026 | `cr-017-teste-celular-2` (PR #11) | `v1.0.0` (prevista) | Aprovada em 01/12/2026 |
 | [CR-018](cr/CR-018.md) | Registro da reunião do CCB e preparação da baseline v1.0.0 | Preventiva | Alta | Implementado | 02/12/2026 | `registro-v1` (PR #8) | `v1.0.0` | Aprovada em 01/12/2026 |
 
 As referências à baseline `v1.0.0` representam a versão prevista para as CRs correspondentes. A publicação definitiva da tag depende da conclusão da auditoria CR-016.
@@ -60,7 +60,7 @@ A CR-017 teve sua documentação implementada em 02/12/2026 e integrada à `main
 
 Durante a auditoria da CR-016, foram identificadas inconsistências nos registros de situação e rastreabilidade das CR-017 e CR-018. Os documentos individuais e o presente registro geral foram atualizados na branch `cr-016-auditoria`.
 
-A CR-017 permanece com validação parcial porque o relatório do teste móvel não apresenta resultado explícito do modal de confirmação às cegas, previsto no escopo aprovado pelo CCB.
+A CR-017 passou a constar como implementada com o complemento de 04/12/2026, que registrou em `docs/ihc/teste-celular.md` o teste do modal de confirmação às cegas, previsto no escopo aprovado pelo CCB. O complemento trata a NC-05 da auditoria.
 
 A CR-016 permanece em implementação, aguardando revisão, integração e validação definitiva.
 
@@ -102,8 +102,7 @@ A CR-016 permanece em implementação, aguardando revisão, integração e valid
 
 | Situação | Quantidade |
 |---|---:|
-| Implementado | 16 |
-| Integrado, com validação parcial | 1 |
+| Implementado | 17 |
 | Em implementação | 1 |
 | **Total** | **18** |
 
