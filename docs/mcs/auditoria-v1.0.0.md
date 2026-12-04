@@ -4,36 +4,7 @@
 ## 1. Identificação
 
 | Campo | Valor |
-
-## 7. Não conformidades e pendências
-
-| ID | Descrição | Situação |
-|---|---|---|
-| NC-01 | Status desatualizado da CR-017 | Corrigido na branch |
-| NC-02 | Status desatualizado da CR-018 | Corrigido na branch |
-| NC-03 | Rastreabilidade incompleta da CR-017 | Corrigido na branch |
-| NC-04 | Rastreabilidade incompleta da CR-018 | Corrigido na branch |
-| NC-05 | Evidências incompletas do teste móvel | Pendente |
-| NC-06 | Ausência do relatório de auditoria | Relatório criado na branch |
-
-As correções documentais foram realizadas na branch `cr-016-auditoria` e aguardam revisão e integração à main.
-
-A NC-05 permanece pendente devido à ausência de evidência explícita do modal de confirmação às cegas e de documentação separada da tela de resultados.
-
-A pendência deverá ser tratada mediante complementação do teste móvel ou decisão formal do CCB.
-
-### 7.1 Rastreabilidade das correções
-
-| Commit | Alteração |
 |---|---|
-| `f232da5` | Criação do relatório de auditoria |
-| `a500471` | Atualização da CR-017 |
-| `b4c68fe` | Atualização da CR-018 |
-| `4739128` | Atualização do registro geral das CRs |
-| `e19bfff` | Atualização da CR-016 |
-
-Todos os commits acima foram realizados em 03/12/2026 pelo usuário `yoluizeduardo`.
-
 | Projeto | Obrix |
 | Responsável | Luiz Leite |
 | Change Request | CR-016 |
@@ -282,6 +253,33 @@ A rastreabilidade dos merges apresentados foi considerada satisfatória, com pen
 | NC-06 | Ausência do relatório de auditoria no commit de referência | Criar e integrar este documento pela CR-016 |
 
 As correções documentais serão realizadas no contexto da CR-016, respeitando a revisão por outro integrante do projeto.
+
+| ID | Descrição | Situação |
+|---|---|---|
+| NC-01 | Status desatualizado da CR-017 | Corrigido na branch |
+| NC-02 | Status desatualizado da CR-018 | Corrigido na branch |
+| NC-03 | Rastreabilidade incompleta da CR-017 | Corrigido na branch |
+| NC-04 | Rastreabilidade incompleta da CR-018 | Corrigido na branch |
+| NC-05 | Evidências incompletas do teste móvel | Tratada em 04/12/2026: evidência do modal complementada em docs/ihc/teste-celular.md |
+| NC-06 | Ausência do relatório de auditoria | Relatório criado na branch |
+
+As correções documentais foram realizadas na branch `cr-016-auditoria` e aguardam revisão e integração à main.
+
+A NC-05 permanece pendente devido à ausência de evidência explícita do modal de confirmação às cegas e de documentação separada da tela de resultados.
+
+A pendência deverá ser tratada mediante complementação do teste móvel ou decisão formal do CCB.
+
+### 7.1 Rastreabilidade das correções
+
+| Commit | Alteração |
+|---|---|
+| `f232da5` | Criação do relatório de auditoria |
+| `a500471` | Atualização da CR-017 |
+| `b4c68fe` | Atualização da CR-018 |
+| `4739128` | Atualização do registro geral das CRs |
+| `e19bfff` | Atualização da CR-016 |
+
+Todos os commits acima foram realizados em 03/12/2026 pelo usuário `yoluizeduardo`.
 
 ## 8. Indicadores consolidados
 
